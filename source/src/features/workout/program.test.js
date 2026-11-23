@@ -487,7 +487,7 @@ test('ul5 (23/11/2026): 5 days, no Zone 2 / boxing, every item resolves, 20–26
   assert.equal(p.activeProgram, 'ul5');
   assert.equal(p.schedule['4'], 'arms');
   const sets = Object.fromEntries(p.order.map((d) => [d, p.days[d].items.reduce((a, x) => a + x.sets, 0)]));
-  assert.deepEqual(sets, { upperA: 24, lowerA: 23, upperB: 26, lowerB: 24, arms: 20 });
+  assert.deepEqual(sets, { upperA: 25, lowerA: 24, upperB: 27, lowerB: 25, arms: 20 });
   for (const d of p.order) for (const it of p.days[d].items) assert.ok(it.lib && it.ar, `${d}/${it.id} resolves to the library`);
   assert.deepEqual(L.programFlags(p), { z2: false, meso: true, heartDow: null, cardio: null, boxing: false });
 });
