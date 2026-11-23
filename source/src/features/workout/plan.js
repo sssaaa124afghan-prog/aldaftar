@@ -210,9 +210,12 @@ export async function renderPlan(el, ctx, params = {}) {
     if (program.activeProgram === id) return;
     const ok = await ctx.confirm({ title: 'نبدّل الخطة؟', text: 'سجلّك وأرقامك محفوظين. تعديلاتك على الخطة الحالية هتتبدّل.', confirmLabel: 'بدّل الخطة' });
     if (!ok) return;
-    const keep = rec?.previous;
+    // the plan he leaves becomes «برنامجي القديم» (restorePrevious), so switching never loses his edits
+    const cur = { activeProgram: program.activeProgram, order: program.order, days: program.days, ...(program.schedule ? { schedule: program.schedule } : {}), ...(program.startDay ? { startDay: program.startDay } : {}), ...(program.tv ? { tv: program.tv } : {}) };
     program = L.fromTemplate(id, { startDay: L.PROGRAMS[id]?.meso ? ctx.today() : null }); dayId = program.order[0];
-    if (keep) program.previous = keep;
+    program.previous = { name: L.PROGRAMS[cur.activeProgram]?.name || 'برنامجي القديم', savedAt: ctx.today(), program: cur };
+    const td = L.PROGRAMS[id]?.trainingDays;
+    if (td) { try { await ctx.settings.set('trainingDays', [...td]); } catch { /* settings are best effort */ } }
     await persist(); draw();
   }
 

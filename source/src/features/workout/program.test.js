@@ -475,3 +475,19 @@ test('plan v4: a v3 user gets +2 lat sets, the grip note and the top-set guidanc
   const lats = p.order.flatMap((d) => p.days[d].items).filter((x) => x.lib === 'ex14').reduce((n, x) => n + x.sets, 0);
   assert.equal(lats, 10);
 });
+
+test('ul5 (23/11/2026): 5 days, no Zone 2 / boxing, every item resolves, 20–26 sets a day, Sat/Sun/Tue/Wed/Thu', () => {
+  const t = PROGRAMS.ul5;
+  assert.ok(t, 'ul5 exists');
+  assert.equal(t.z2, false);
+  assert.ok(!t.boxing);
+  assert.deepEqual(t.order, ['upperA', 'lowerA', 'upperB', 'lowerB', 'arms']);
+  assert.deepEqual([...t.trainingDays].sort(), ['0', '2', '3', '4', '6'].map(Number).sort());
+  const p = L.fromTemplate('ul5', { startDay: '2026-11-28' });
+  assert.equal(p.activeProgram, 'ul5');
+  assert.equal(p.schedule['4'], 'arms');
+  const sets = Object.fromEntries(p.order.map((d) => [d, p.days[d].items.reduce((a, x) => a + x.sets, 0)]));
+  assert.deepEqual(sets, { upperA: 24, lowerA: 23, upperB: 26, lowerB: 24, arms: 20 });
+  for (const d of p.order) for (const it of p.days[d].items) assert.ok(it.lib && it.ar, `${d}/${it.id} resolves to the library`);
+  assert.deepEqual(L.programFlags(p), { z2: false, meso: true, heartDow: null, cardio: null, boxing: false });
+});

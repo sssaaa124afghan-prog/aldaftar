@@ -291,6 +291,56 @@ PROGRAMS.ul4c = {
 PROGRAMS.ul4.name = 'Upper / Lower (القديمة)';
 
 /**
+ * «أعلى/أسفل + دراع · 5 أيام» (23/11/2026, owner request): ul4c without Zone 2 and without boxing; arms, forearms and the
+ * third lateral slot move to a Thursday arms day so each day drops from 28–32 sets to 20–26 (≈45–52 min). Squat and RDL are
+ * straight sets; every other slot is an antagonist pair. Item ids reuse ul4c ids where the exercise is the same, so history lines up.
+ * Weekly direct sets: chest 13 · back 14 · side delt 9 · rear delt 6 · biceps 10 · triceps 9 · quads 13 · hams 9 · glutes 3 ·
+ * calves 8 · abs 8 · traps 3 · forearms 4 · adductors 3 · lower back 2.
+ */
+export const UL5_TRAINING_DAYS = Object.freeze([0, 2, 3, 4, 6]);
+PROGRAMS.ul5 = {
+  id: 'ul5', name: 'أعلى/أسفل + دراع', version: 1, perWeek: 5,
+  note: 'كل عضلة مرتين · سوبر سِت · من غير Zone 2 · الخميس دراع · كل يوم 45–52 دقيقة',
+  order: ['upperA', 'lowerA', 'upperB', 'lowerB', 'arms'],
+  schedule: { 6: 'upperA', 0: 'lowerA', 2: 'upperB', 3: 'lowerB', 4: 'arms' }, z2: false, meso: true,
+  trainingDays: UL5_TRAINING_DAYS,
+  days: {
+    upperA: { name: 'Upper A', warm: [[0, 8], [60, 5], [80, 2]], warmNote: 'دقيقة تسخين عام + مجموعات البنش التمهيدية + سحب أمامي خفيف ×8',
+      items: P([
+        ['uaFB', 'ex1', 4, '5-8', 'A', 110, '1-2', false, { r1: '6-10', note: TOP_SET_NOTE + ' · سيفتي البار في كل جلسة' }], ['uaLPD', 'ex14', 4, '6-10', 'A', 110, '1-2', false, { note: PULLUP_NOTE }],
+        ['uaID', 'ex2', 3, '8-12', 'B', 90, '1-2'], ['uaTBR', 'exCSTB', 3, '8-12', 'B', 90, '1-2'],
+        ['ua5a', 'ex27', 3, '12-20', 'C', 45, '0-1'], ['ua5b', 'exRPD', 3, '12-20', 'C', 45, '0-1'],
+        ['uaCF', 'ex4', 2, '12-15', 'D', 45, '0-1', false, { note: 'من تحت لفوق (صدر علوي) · مدّ كامل تحت' }], ['uaAW', 'ex64', 2, '8-15', 'D', 45, '1-2']]) },
+    lowerA: { name: 'Lower A', warm: [[0, 8], [50, 5], [70, 3], [85, 1]], warmNote: 'دقيقة تسخين عام + مجموعات السكوات التمهيدية',
+      items: P([
+        ['la1', 'ex41', 4, '5-8', null, 150, '1-2', false, { r1: '6-10', note: TOP_SET_NOTE + ' · مجموعات عادية، راحة كاملة' }],
+        ['la7b', 'ex48', 3, '8-12', 'B', 60, '0-1'], ['la7a', 'ex44', 3, '10-15', 'B', 60, '0-1'],
+        ['la3', 'exMHT', 3, '8-12', 'C', 75, '1-2'], ['la6a', 'ex65', 3, '10-15', 'C', 75, '1-2'],
+        ['la5a', 'ex51', 4, '8-15', 'D', 60, '0-1'], ['lbSH', 'ex72', 3, '10-15', 'D', 60, '0-1']]) },
+    upperB: { name: 'Upper B', warm: [[50, 8], [75, 4]], warmNote: 'دقيقة تسخين عام + مجموعات تمهيدية للدمبل والسحب',
+      items: P([
+        ['ubLID', 'exLID', 4, '6-10', 'A', 90, '1-2', false, { note: 'نفس البنش، زاوية 15° بس (أول ثقب أو اتنين)' }], ['ua4', 'ex14', 4, '8-12', 'A', 90, '1-2', false, { note: GRIP_NOTE }],
+        ['ubSP', 'ex22', 3, '8-12', 'B', 75, '1-2'], ['ubCR', 'ex15', 3, '8-12', 'B', 75, '1-2'],
+        ['ub5a', 'ex27', 3, '12-20', 'C', 45, '0-1'], ['ub5b', 'ex24', 3, '12-20', 'C', 45, '0-1'],
+        ['ubPRC', 'ex32', 3, '10-15', 'D', 45, '0-1', false, { note: 'جهاز أو بار EZ على المسند · ركّز على النص اللي تحت' }],
+        ['ubOCT', 'exROE', 3, '10-15', 'D', 45, '0-1', false, { note: 'لو كوعك وجعك تاني يوم ارجع لترايسبس بالحبل (pushdown)' }]]) },
+    lowerB: { name: 'Lower B', warm: [[0, 8], [50, 5], [75, 3]], warmNote: 'دقيقة تسخين عام + مجموعات الروماني التمهيدية',
+      items: P([
+        ['la2', 'ex47', 3, '6-10', null, 150, '1-2', false, { note: 'مجموعات عادية، راحة كاملة' }],
+        ['lbHACK', 'ex45b', 3, '8-12', 'B', 90, '1-2'], ['lbSLC', 'ex48', 3, '10-15', 'B', 90, '0-1', false, { note: 'مِيل بجسمك لقدّام علشان الشدّ على الخلفية' }],
+        ['lb2', 'ex42', 3, '8-12/رجل', 'C', 75, '1-2'], ['lb7a', 'ex62', 3, '10-15', 'C', 75, '1-2'],
+        ['lbSC', 'ex51', 4, '10-20', 'D', 60, '0-1', false, { note: 'ركبة مفرودة: سميث على سلّمة أو جهاز واقف أو سمانة على دفع الرجل · وقفة 2 ث تحت' }], ['lbADD', 'exADD', 3, '12-20', 'D', 60, '0-1'],
+        ['lbHYP', 'ex20', 2, '12-15', null, 60, '2', false, { note: 'قطنية: حمل خفيف، الروماني بيشغلها يوم الأحد' }]]) },
+    arms: { name: 'دراع ونقاط ضعف', warm: [[0, 6]], warmNote: 'دقيقة تسخين عام + مجموعة خفيفة لأول زوج',
+      items: P([
+        ['ua6b', 'ex31', 4, '10-15', 'A', 60, '0-1'], ['ua6a', 'exOCT', 3, '10-15', 'A', 60, '0-1'],
+        ['arHAM', 'ex30', 3, '10-15', 'B', 60, '0-1'], ['arRPD', 'ex36', 3, '10-15', 'B', 60, '0-1'],
+        ['arLR', 'ex27', 3, '12-20', 'C', 45, '0-1'],
+        ['laWC', 'ex81', 2, '15-20', 'D', 45, '0-1'], ['laRWC', 'exRWC', 2, '15-20', 'D', 45, '0-1']]) },
+  },
+};
+
+/**
  * Template updates for users already on a template (programs.current.tv < template version). Each change names the plan
  * item it replaces (`from`, by item id) and the new template item (`to`); `set` patches fields of an item in place.
  * A change whose `from` item is gone (the user edited the day) is skipped. Shown as the «تحديث الخطة» card (plan.js).
