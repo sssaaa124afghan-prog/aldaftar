@@ -39,7 +39,7 @@ export function planUpdateCard(ctx, { program, rec, onDone }) {
     h('h3', { id: 'wk-pu-h' }, 'تحديث الخطة', h('small', {}, u.title)),
     h('ul', { class: 'wk-np-list' }, ...u.changes.map((c) => h('li', { class: c.ok ? null : 'wk-muted' },
       h('b', {}, c.text), c.ok ? null : ' (اتغيّر عندك، هنسيبه)', c.why ? h('small', { class: 'wk-muted' }, ' · ', c.why) : null))),
-    h('p', { class: 'wk-muted' }, sched ? 'نفس التمارين والمجموعات. أيام التمرين بتتغيّر معاها. سجلّك القديم محفوظ.' : 'نفس المجموعات والراحة والوقت. سجلّك القديم محفوظ.'),
+    h('p', { class: 'wk-muted' }, sched ? 'نفس التمارين والمجموعات. أيام التمرين بتتغيّر معاها. سجلّك القديم محفوظ.' : u.changes.some((c) => c.ok && (c.kind === 'add' || (c.kind === 'set' && c.set.sets))) ? 'المجموعات بتتغير زي ما هو مكتوب، وأي يوم بيزيد بيتحسب وقته من جديد. سجلّك القديم محفوظ.' : 'نفس المجموعات والراحة والوقت. سجلّك القديم محفوظ.'),
     h('div', { class: 'btn-row' },
       h('button', { type: 'button', class: 'btn sm', dataset: { fk: 'pu-on' }, disabled: u.applicable ? null : true,
         onclick: () => { const r = L.applyPlanUpdate(program); return save(r.program, `اتحدّثت الخطة · ${r.applied.length} تعديل`, r.trainingDays); } }, 'طبّق التحديث'),

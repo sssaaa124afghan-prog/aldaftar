@@ -487,7 +487,26 @@ test('ul5 (23/11/2026): 5 days, no Zone 2 / boxing, every item resolves, 20–26
   assert.equal(p.activeProgram, 'ul5');
   assert.equal(p.schedule['4'], 'arms');
   const sets = Object.fromEntries(p.order.map((d) => [d, p.days[d].items.reduce((a, x) => a + x.sets, 0)]));
-  assert.deepEqual(sets, { upperA: 25, lowerA: 24, upperB: 27, lowerB: 25, arms: 20 });
+  assert.deepEqual(sets, { upperA: 25, lowerA: 24, upperB: 27, lowerB: 25, arms: 24 });
   for (const d of p.order) for (const it of p.days[d].items) assert.ok(it.lib && it.ar, `${d}/${it.id} resolves to the library`);
   assert.deepEqual(L.programFlags(p), { z2: false, meso: true, heartDow: null, cardio: null, boxing: false });
+});
+
+test('ul5 v3 (24/11/2026): a v2 user gets straight-arm pulldown + reverse fly on Thursday, placed after the lateral raise', () => {
+  const p = L.fromTemplate('ul5', { startDay: '2026-11-28' });
+  const v2 = JSON.parse(JSON.stringify({ ...p, tv: 2 }));
+  v2.days.arms.items = v2.days.arms.items.filter((x) => !['arSAP', 'arRDF'].includes(x.id));
+  const u = L.planUpdate(v2);
+  assert.equal(u.from, 2); assert.equal(u.to, 3); assert.equal(u.applicable, 2);
+  assert.ok(u.changes.every((c) => c.kind === 'add' && c.ok && /^دراع ونقاط ضعف: \+ /.test(c.text)), u.changes.map((c) => c.text).join('\n'));
+  const r = L.applyPlanUpdate(v2);
+  assert.equal(r.program.tv, 3); assert.equal(r.skipped.length, 0);
+  assert.deepEqual(r.program.days.arms.items.map((x) => x.id), p.days.arms.items.map((x) => x.id), 'same order as the template');
+  assert.equal(L.planUpdate(r.program), null);
+  // applying twice never duplicates
+  assert.equal(L.applyPlanUpdate(r.program).program.days.arms.items.length, p.days.arms.items.length);
+  const lats = p.order.flatMap((d) => p.days[d].items).filter((x) => ['ex14', 'ex18'].includes(x.lib)).reduce((n, x) => n + x.sets, 0);
+  assert.equal(lats, 10);
+  const m = L.estimateSeconds(p.days.arms.items) / 60;
+  assert.ok(m < 40, `Thursday ${m.toFixed(1)} min`);
 });

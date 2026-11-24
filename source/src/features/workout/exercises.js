@@ -294,12 +294,12 @@ PROGRAMS.ul4.name = 'Upper / Lower (القديمة)';
  * «أعلى/أسفل + دراع · 5 أيام» (23/11/2026, owner request): ul4c without Zone 2 and without boxing; arms, forearms and the
  * third lateral slot move to a Thursday arms day so each day drops from 28–32 sets to 20–26 (≈45–52 min). Squat and RDL are
  * straight sets; every other slot is an antagonist pair. Item ids reuse ul4c ids where the exercise is the same, so history lines up.
- * Weekly direct sets: chest 13 · back 14 · side delt 9 · rear delt 6 · biceps 10 · triceps 9 · quads 13 · hams 9 · glutes 3 ·
- * calves 8 · abs 8 · traps 3 · forearms 4 · adductors 3 · lower back 2.
+ * Weekly direct sets (v3): chest 13 · lats 10 · upper back 9 · side delt 11 · rear delt 8 · biceps 10 · triceps 9 · quads 13 · hams 11 ·
+ * glutes 5 · calves 8 · abs 8 · traps 3 · forearms 4 · adductors 3 · lower back 2.
  */
 export const UL5_TRAINING_DAYS = Object.freeze([0, 2, 3, 4, 6]);
 PROGRAMS.ul5 = {
-  id: 'ul5', name: 'أعلى/أسفل + دراع', version: 2, perWeek: 5,
+  id: 'ul5', name: 'أعلى/أسفل + دراع', version: 3, perWeek: 5,
   note: 'كل عضلة مرتين · سوبر سِت · من غير Zone 2 · الخميس دراع · كل يوم 45–52 دقيقة',
   order: ['upperA', 'lowerA', 'upperB', 'lowerB', 'arms'],
   schedule: { 6: 'upperA', 0: 'lowerA', 2: 'upperB', 3: 'lowerB', 4: 'arms' }, z2: false, meso: true,
@@ -336,6 +336,7 @@ PROGRAMS.ul5 = {
         ['ua6b', 'ex31', 4, '10-15', 'A', 60, '0-1'], ['ua6a', 'exOCT', 3, '10-15', 'A', 60, '0-1'],
         ['arHAM', 'ex30', 3, '10-15', 'B', 60, '0-1'], ['arRPD', 'ex36', 3, '10-15', 'B', 60, '0-1'],
         ['arLR', 'ex27', 3, '12-20', 'C', 45, '0-1'],
+        ['arSAP', 'ex18', 2, '12-15', 'E', 45, '0-1', false, { note: 'دراع مفرود والكوع ثابت: الحركة من الكتف بس' }], ['arRDF', 'exRPD', 2, '15-20', 'E', 45, '0-1'],
         ['laWC', 'ex81', 2, '15-20', 'D', 45, '0-1'], ['laRWC', 'exRWC', 2, '15-20', 'D', 45, '0-1']]) },
   },
 };
@@ -391,6 +392,13 @@ export const PLAN_UPDATES = Object.freeze({
         { day: 'upperB', id: 'ub5a', set: { sets: 4 }, why: 'الكتف الجانبي من 9 لـ 11 مجموعة في الأسبوع' },
         { day: 'lowerA', id: 'la7b', set: { sets: 4 }, why: 'خلفي الرجل من 9 لـ 11 مجموعة في الأسبوع' },
         { day: 'lowerB', id: 'lbSLC', set: { sets: 4 }, why: 'خلفي الرجل من 9 لـ 11 مجموعة في الأسبوع' },
+      ],
+    },
+    3: {
+      title: 'لات وكتف خلفي يوم الخميس · نفس أيام أعلى/أسفل',
+      changes: [
+        { day: 'arms', add: 'arSAP', after: 'arLR', why: 'اللات من 8 لـ 10 مجموعات في الأسبوع، من غير ما أيام Upper تطول' },
+        { day: 'arms', add: 'arRDF', after: 'arSAP', why: 'الكتف الخلفي من 6 لـ 8 مجموعات في الأسبوع' },
       ],
     },
   },
