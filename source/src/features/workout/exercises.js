@@ -108,6 +108,7 @@ export const LIBRARY = [
   { id: 'exKBS', ar: 'كيتل بيل سوينج', en: 'Kettlebell Swing', muscle: 'مؤخرة', kind: 'compound', eq: 'أداة', power: true },
   { id: 'exWR', ar: 'لفّافة الرسغ', en: 'Wrist Roller', muscle: 'ساعد', kind: 'isolation', eq: 'أداة' },
   { id: 'exFE', ar: 'فتح الصوابع بأستك', en: 'Band Finger Extension', muscle: 'ساعد', kind: 'isolation', eq: 'أداة' },
+  { id: 'exPS', ar: 'لف الساعد يمين وشمال', en: 'Forearm Pronation Supination', muscle: 'ساعد', kind: 'isolation', eq: 'دمبل' },
 ];
 
 /**
@@ -139,7 +140,7 @@ const FINE = {
   ex61: ['بطن', []], exWPL: ['بطن', []], ex62: ['بطن', []], ex63: ['بطن', []], ex65: ['بطن', []], ex64: ['بطن', []],
   ex66: ['جوانب', ['بطن']], exWC: ['جوانب', ['بطن']], exWCH: ['جوانب', ['بطن']], exPAL: ['جوانب', ['بطن']],
   exBJ: ['كوادز', ['مؤخرة']], exMBS: ['بطن', ['لات']], exMBR: ['جوانب', ['بطن']], exKBS: ['مؤخرة', ['هامسترينج']],
-  exWR: ['ساعد', []], exFE: ['ساعد', []],
+  exWR: ['ساعد', []], exFE: ['ساعد', []], exPS: ['ساعد', []],
 };
 for (const e of LIBRARY) { const f = FINE[e.id]; if (f) { e.prime = f[0]; e.synergists = f[1]; } }
 
@@ -356,13 +357,14 @@ PROGRAMS.ul5 = {
  * then a main lift at 3–5 reps with full rest (block 1: 5–8), then fewer accessory sets than ul5 (v1 19/12 owner pick «نص المسافة»: ~2–3 isolation sets a day
  * kept back for size; hack squat, adductors, hyperextension and the arms day are gone). Neck + anti-rotation core for
  * taking and throwing punches; the weekly grip tri-set closes Lower B (Wed), the day before the boxing grip block.
- * Item ids reuse ul5 ids where the exercise is the same, so history lines up. Sets: UA 29 · LA 28 · UB 29 · LB 29.
+ * Item ids reuse ul5 ids where the exercise is the same, so history lines up. Sets: UA 33 · LA 28 · UB 29 · LB 29.
+ * v2 (19/12/2026, «ذراع حديد»): wrist curl + forearm rotation superset at the end of Upper A (+~5 min).
  */
 export const FIGHT5_GRIP_DAY = 'lowerB';
 /** Sat UA · Mon LA · Tue UB · Wed LB · Thu boxing; Sunday + Friday off (owner pick 19/12/2026 «خلي الاحد اجازة بدل الاثنين»). */
 export const FIGHT5_TRAINING_DAYS = Object.freeze([1, 2, 3, 6]);
 PROGRAMS.fight5 = {
-  id: 'fight5', name: 'مقاتل: قوة + ملاكمة', version: 1, perWeek: 4,
+  id: 'fight5', name: 'مقاتل: قوة + ملاكمة', version: 2, perWeek: 4,
   note: 'باور + قوة تقيلة 3-5 · الخميس ملاكمة + قبضة وعظام · ضخامة نص المسافة بين القوة والحجم',
   order: ['upperA', 'lowerA', 'upperB', 'lowerB'],
   schedule: { 6: 'upperA', 1: 'lowerA', 2: 'upperB', 3: 'lowerB' }, heartDow: 4, z2: false, meso: true,
@@ -377,7 +379,9 @@ PROGRAMS.fight5 = {
         ['ua5a', 'ex27', 3, '12-20', 'C', 45, '0-1'], ['ua5b', 'exRPD', 3, '12-20', 'C', 45, '0-1'],
         ['uaCF', 'ex4', 2, '12-15', 'D', 45, '0-1', false, { note: 'من تحت لفوق (صدر علوي) · مدّ كامل تحت' }],
         ['fNECK', 'exNECK', 2, '15-20', 'D', 45, '2', false, { note: 'لقدّام ولورا بحمل خفيف وبطيء · الرقبة القوية بتشيل الضربة' }],
-        ['uaAW', 'ex64', 2, '8-15', 'D', 45, '1-2']]) },
+        ['uaAW', 'ex64', 2, '8-15', 'D', 45, '1-2'],
+        ['laWC', 'ex81', 2, '15-20', 'E', 45, '0-1', false, { note: 'ساعد على البنش · نزول بطيء ومدّ كامل للصوابع تحت' }],
+        ['fPS', 'exPS', 2, '12-15', 'E', 45, '1-2', false, { note: 'كل اتجاه · دمبل ماسكه من طرف واحد أو شاكوش · الكوع ثابت على فخدك' }]]) },
     lowerA: { name: 'Lower A · قوة', warm: [[0, 8], [50, 5], [70, 3], [85, 1]], warmNote: 'دقيقة تسخين عام + نطتين خفاف + مجموعات السكوات التمهيدية',
       items: P([
         ['fBJ', 'exBJ', 4, '3', null, 60, null, false, { note: 'كل نطة بأقصى ارتفاع · انزل من البوكس ماشي مش نط' }],
@@ -446,6 +450,15 @@ export const PLAN_UPDATES = Object.freeze({
         { day: 'upperA', id: 'ua5a', set: { sets: 2 }, why: 'الكتف الجانبي من 13 لـ 12 مجموعة، عشان الرفع يفضل تحت 50 دقيقة والـ Zone 2 مايقصرش' },
         { day: 'upperA', id: 'uaFB', set: { note: TOP_SET_NOTE + ' · سيفتي البار في كل جلسة' }, why: 'مجموعة تقيلة 4-6 بتبني القوة، والباقي للتضخيم' },
         { day: 'lowerA', id: 'la1', set: { note: TOP_SET_NOTE }, why: 'مجموعة تقيلة 4-6 بتبني القوة، والباقي للتضخيم' },
+      ],
+    },
+  },
+  fight5: {
+    2: {
+      title: 'ذراع حديد: ساعد بالبار + لف الساعد يوم السبت · +5 دقايق',
+      changes: [
+        { day: 'upperA', add: 'laWC', after: 'uaAW', why: 'قبضة القفل والرسغ للّكمة' },
+        { day: 'upperA', add: 'fPS', after: 'laWC', why: 'لف الساعد يمين وشمال: الرسغ ميتلويش وإنت بتضرب' },
       ],
     },
   },

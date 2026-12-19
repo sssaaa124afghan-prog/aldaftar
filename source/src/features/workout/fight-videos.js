@@ -22,6 +22,7 @@ export const FIGHT_VIDEOS = Object.freeze({
   exFW: v('VBobkldqqvk', 'SET FOR SET', "How To Do The FARMER'S WALK Correctly", ''),
   exWR: v('gUYXMoBpT8o', 'Seriously Strong Training', 'How to use The Wrist Roller for Stronger Wrists and Forearms', ''),
   exFE: v('rbV3rOvKUZM', 'Zack Henderson', 'Banded Finger Extension', ''),
+  exPS: v('9XVf_yGLXNk', 'Pure Physiotherapy | Expert Physiotherapists', 'Wrist Strengthening - Pronation and Supination with Dumbbell', ''),
   // grip & bone block (Thursday) + morning routine techniques
   'grip.hang': v('OT-wTpxP9uo', 'Flow Motion Fitness', 'Everyone Skips This Before Pull-Ups (Dead Hang Basics)', ''),
   'grip.pinch': v('LARw21BBiDk', 'FIT.nl', 'Plate Pinch | Proper Form Tutorial for Grip Strength', ''),

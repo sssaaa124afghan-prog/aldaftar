@@ -523,7 +523,7 @@ test('fight5 (19/12/2026): 4 lifting days + Thursday boxing with grip, power mov
   assert.equal(p.schedule['4'], undefined, 'Thursday is not a lifting day');
   assert.deepEqual(L.programFlags(p), { z2: false, meso: true, heartDow: 4, cardio: 'boxing', boxing: true });
   const sets = Object.fromEntries(p.order.map((d) => [d, p.days[d].items.reduce((a, x) => a + x.sets, 0)]));
-  assert.deepEqual(sets, { upperA: 29, lowerA: 28, upperB: 29, lowerB: 29 });
+  assert.deepEqual(sets, { upperA: 33, lowerA: 28, upperB: 29, lowerB: 29 });
   for (const d of p.order) {
     for (const it of p.days[d].items) { assert.ok(it.lib && it.ar, `${d}/${it.id} resolves`); assert.ok(L.parseReps(it.reps), `${d}/${it.id} reps parse`); }
     assert.ok(libById(p.days[d].items[0].lib).power, `${d} opens with a power move`);
@@ -532,9 +532,9 @@ test('fight5 (19/12/2026): 4 lifting days + Thursday boxing with grip, power mov
   // ul5 ids reused for the same exercise (history lines up)
   const ul5 = new Map(Object.values(PROGRAMS.ul5.days).flatMap((d) => d.items.map((x) => [x.id, x.lib])));
   for (const d of p.order) for (const it of p.days[d].items) if (ul5.has(it.id)) assert.equal(ul5.get(it.id), it.lib, `${it.id} same exercise as ul5`);
-  // fewer isolation sets than ul5 (owner pick «نص المسافة»: about 30% less)
+  // fewer isolation sets than ul5 (owner pick «نص المسافة»: about 25% less after v2 «ذراع حديد»)
   const iso = (days) => Object.values(days).flatMap((d) => d.items).filter((x) => L.kindOf(x) === 'isolation').reduce((a, x) => a + x.sets, 0);
-  assert.ok(iso(p.days) <= iso(PROGRAMS.ul5.days) * 0.7, `${iso(p.days)} vs ${iso(PROGRAMS.ul5.days)}`);
+  assert.ok(iso(p.days) <= iso(PROGRAMS.ul5.days) * 0.8, `${iso(p.days)} vs ${iso(PROGRAMS.ul5.days)}`);
   // grip tri-set on Lower B
   assert.deepEqual(p.days.lowerB.items.filter((x) => x.ss === 'G').map((x) => x.lib), ['exFW', 'exWR', 'exFE']);
 });
@@ -545,4 +545,17 @@ test('fight5: the warm-up ramp goes on the main lift, not on the power move', ()
   assert.ok(!live.exercises[0].warm, 'no warm-up on the med ball throw');
   const bench = live.exercises.find((e) => e.lib === 'ex1');
   assert.ok(bench);
+});
+
+test('fight5 v2 («ذراع حديد»): a v1 user gets wrist curl + forearm rotation after the ab wheel on Upper A', () => {
+  const p = L.fromTemplate('fight5', { startDay: '2026-12-19' });
+  assert.equal(p.tv, 2);
+  const v1 = { ...p, tv: 1, days: { ...p.days, upperA: { ...p.days.upperA, items: p.days.upperA.items.filter((x) => x.id !== 'laWC' && x.id !== 'fPS') } } };
+  const u = L.planUpdate(v1);
+  assert.ok(u && u.applicable, 'update offered');
+  const r = L.applyPlanUpdate(v1);
+  const ids = r.program.days.upperA.items.map((x) => x.id);
+  assert.deepEqual(ids.slice(-3), ['uaAW', 'laWC', 'fPS']);
+  assert.equal(r.program.tv, 2);
+  assert.equal(L.planUpdate(p), null, 'new installs have none');
 });
