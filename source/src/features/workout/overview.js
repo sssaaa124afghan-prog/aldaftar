@@ -8,6 +8,7 @@ import { weekday, addDays, diffDays } from '../../core/date.js';
 import { videoLink, videoSource } from './exercise-videos.js';
 import { prepareStart, budgetPicker, newPlanCard, heartDayCard, boxingDayInfo, weekOf, planForDay } from './today-plan.js';
 import { morningCard } from './morning.js';
+import { innerCard } from './inner.js';
 
 // «معاك كام دقيقة؟»: the pick lives for the day (default 60)
 const budgetFor = (today) => L.budgetFor(today);
@@ -152,7 +153,7 @@ export async function renderOverview(el, ctx, params = {}) {
   const hd = !live && !params.day && !boxHero ? heartDayCard(program, today, weekday, box) : null;
   if (hd) el.appendChild(hd);
   // «روتين الصبح» (fight5): 5 min wrists / grip / neck / shadow, every day
-  if (!live && !params.day && L.PROGRAMS[program.activeProgram]?.grip) el.appendChild(morningCard(ctx));
+  if (!live && !params.day && L.PROGRAMS[program.activeProgram]?.grip) { el.appendChild(morningCard(ctx)); el.appendChild(innerCard(ctx, program)); }
 
   // ── recovery day (R1) ──
   if (!live && !isTrainDay && !params.day && !hd && !boxHero) {

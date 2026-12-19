@@ -1,0 +1,27 @@
+/* «المقاتل من جوه» (inner.js) */
+.in-root{display:grid;gap:var(--s3,12px);padding:0 var(--gutter,18px) var(--s6,32px)}
+.in-title{text-align:center}
+.in-title h2{font-size:var(--t-32,32px);margin:2px 0 8px}
+.in-lv{font-size:var(--t-12,12px);color:var(--mu,#C3BEE3)}
+.in-bar{height:10px;border-radius:999px;background:var(--glass-2,rgba(255,255,255,.1));overflow:hidden;margin:6px 0}
+.in-bar span{display:block;height:100%;border-radius:inherit;background:var(--orange,#f97316);transition:width .4s var(--ease,ease)}
+.in-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.in-stats div{display:grid;gap:2px}
+.in-stats b{font-size:var(--t-24,24px);font-variant-numeric:tabular-nums}
+.in-rule{font-size:var(--t-12,12px);margin-top:8px}
+.in-list{list-style:none;display:grid;gap:6px;margin-top:8px;padding:0}
+.in-list li{display:flex;align-items:center;gap:10px;min-height:52px}
+.in-list li>.grow,.in-tap .grow{display:grid;gap:2px;text-align:start}
+.in-list small{color:var(--mu,#C3BEE3);font-size:var(--t-12,12px)}
+.in-tap{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:6px 4px;background:none;border:0;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.in-ck{width:26px;height:26px;flex:none;border-radius:8px;border:2px solid var(--edge,rgba(255,255,255,.3));display:grid;place-items:center}
+.in-ck svg{width:16px;height:16px}
+.in-list li.done .in-ck{background:var(--ok-c,#22c55e);border-color:var(--ok-c,#22c55e);color:#fff}
+.in-num{width:64px;min-height:44px;text-align:center;border-radius:10px;border:1px solid var(--edge,rgba(255,255,255,.2));background:var(--glass,transparent);color:inherit;font:inherit}
+.in-fear{width:100%;min-height:64px;border-radius:12px;border:1px solid var(--edge,rgba(255,255,255,.2));background:var(--glass,transparent);color:inherit;font:inherit;padding:8px;margin:8px 0}
+.in-flog{list-style:none;padding:0;margin-top:8px;display:grid;gap:4px;font-size:var(--t-14,14px)}
+.in-ladder{list-style:none;padding:0;display:grid;gap:4px}
+.in-ladder li{display:flex;justify-content:space-between;align-items:center;min-height:36px;padding:4px 10px;border-radius:10px;opacity:.55}
+.in-ladder li.got{opacity:.85}
+.in-ladder li.cur{opacity:1;background:var(--glass-2,rgba(255,255,255,.1));border-inline-start:3px solid var(--orange,#f97316)}
+@media (prefers-reduced-motion:reduce){.in-bar span{transition:none}}
