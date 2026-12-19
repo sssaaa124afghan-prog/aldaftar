@@ -145,6 +145,11 @@ export const SAFETY = Object.freeze([
   'وقّف فوراً لو ألم أو ضغط في الصدر، أو دوخة، أو نَفَس مقطوع مش طبيعي.',
   'اتنفس مع كل ضربة (نفَس قصير من بُقّك). ممنوع تكتم نفسك، خصوصاً في الجلوس على الحيطة.',
 ]);
+/** Extra safety lines when the plan has the grip & bone block (fight5). */
+export const GRIP_SAFETY = Object.freeze([
+  'ممنوع ضرب حيطة أو خشب أو أي سطح صلب: العظم بيقوى بالحمل المتدرج على شهور، مش بالألم.',
+  'وجع في مفصل لحد تاني يوم = قول «فيه وجع» بعد الحصة، والبلوك الجاي يبقى تعليق وقرص بس.',
+]);
 
 // ══ session template ══════════════════════════════════════════════
 export const BOX_MIN = 30, BOX_DEFAULT = 35, BOX_MAX = 40;
@@ -161,6 +166,48 @@ const P = (id, kind, dur, label, sub, extra = {}) => ({ id, kind, dur, label, su
 export const CARDIO_PHASES = Object.freeze(new Set(['rope', 'shadow', 'srest', 'gloves', 'bag', 'brest', 'drill', 'drest']));
 const RPE = { base: '6–7', power: '7', defense: '7', master: '7–8', tech: '6 أو أقل' };
 
+// ══ grip & bone block («قبضة وعظام», fight5 plan, 19/12/2026) ═════════
+/**
+ * Progressive hand / wrist / grip loading after the bag rounds, on the same 12-week clock as the curriculum.
+ * Stage 1 (weeks 1–4): dead hang, plate pinch, knuckle push-ups on a mat. Stage 2 (5–8): longer holds, knuckle plank on a firmer
+ * floor + push-ups. Stage 3 (9–12): towel / alternating hangs, heavier pinch, explosive knuckle push-ups.
+ * light (technique day, deload weeks 6 and 12, or joint pain after the last session): hang + pinch only, no knuckle work.
+ * Never a hard surface: bone adapts to gradual load over months, not to pain (SAFETY).
+ */
+export const GRIP_STAGE_WEEKS = Object.freeze([4, 8, 12]);
+export const gripStage = (week) => (+week <= 4 ? 1 : +week <= 8 ? 2 : 3);
+const GRIP_SPEC = Object.freeze({
+  1: [
+    ['hang', 'grip', 'تعليق على البار', 'إيدين بعرض كتفك · كتفك مشدود لتحت · اتنفس طبيعي', 2, 30, 45, 'grip.hang'],
+    ['pinch', 'grip', 'مسك صاجات بالقرص', 'صاجتين ناعمين وشّ لوشّ بين صوابعك والإبهام · بدّل الإيد كل مجموعة', 2, 20, 40, 'grip.pinch'],
+    ['knuckle', 'bone', 'ضغط على المفاصل (على مرتبة)', 'أول مفصلين بس (السبابة والوسطى) · الرسغ مستقيم · ببطء', 2, 30, 40, 'grip.knuckle'],
+  ],
+  2: [
+    ['hang', 'grip', 'تعليق على البار', 'أطول · لو سهل لفّ فوطة على البار', 3, 40, 45, 'grip.hang'],
+    ['pinch', 'grip', 'مسك صاجات بالقرص', 'صاجات أتقل أو أعرض · بدّل الإيد كل مجموعة', 3, 30, 40, 'grip.pinch'],
+    ['kplank', 'bone', 'ثبات على المفاصل', 'أرض أنشف شوية (حصيرة رفيعة) · الرسغ مستقيم · الوزن على أول مفصلين', 2, 25, 40, 'grip.knuckle'],
+    ['knuckle', 'bone', 'ضغط على المفاصل', 'نزول بطيء وطلعة طبيعية · وقّف لو فيه وجع حاد', 2, 30, 40, 'grip.knuckle'],
+  ],
+  3: [
+    ['hang', 'grip', 'تعليق بالفوطة / إيد بإيد', 'فوطة على البار أو شيل الوزن على إيد أكتر من التانية وبدّل', 3, 30, 45, 'grip.hang'],
+    ['pinch', 'grip', 'مسك صاجات بالقرص', 'أتقل وزن تمسكه 30 ثانية من غير ما يفلت', 3, 30, 40, 'grip.pinch'],
+    ['knuckle', 'bone', 'ضغط انفجاري على المفاصل', 'ادفع بسرعة وارجع بهدوء على نفس المفاصل · على حصيرة', 3, 20, 45, 'grip.knuckle'],
+  ],
+});
+/** gripPhases({week, light}) → timed phases (kinds grip / bone / grest), ids g-<key><n>. */
+export function gripPhases({ week = 1, light = false } = {}) {
+  const st = gripStage(clampN(Math.round(+week || 1), 1, 12));
+  const spec = GRIP_SPEC[st].filter((r) => !light || r[1] !== 'bone').map((r) => (light ? [...r.slice(0, 4), 2, Math.min(r[5], 30), r[6], r[7]] : r));
+  const out = [];
+  spec.forEach(([key, kind, label, sub, sets, dur, rest, video], gi) => {
+    for (let i = 1; i <= sets; i++) {
+      out.push(P(`g-${key}${i}`, kind, dur, sets > 1 ? `${label} ${i} من ${sets}` : label, sub, { video, stage: st }));
+      if (i < sets || gi < spec.length - 1) out.push(P(`g-${key}r${i}`, 'grest', rest, 'راحة', i < sets ? 'فك إيدك وحرّك صوابعك' : 'اللي جاي: تمرين قبضة تاني'));
+    }
+  });
+  return out;
+}
+
 /**
  * boxingPlan({week, budgetMin, tech, iso}) → {phases, total, rounds:{shadow, bag, bagLen, drill}, rpe, mode, budget}
  * Phases, in order (each timed, seconds):
@@ -171,7 +218,7 @@ const RPE = { base: '6–7', power: '7', defense: '7', master: '7–8', tech: '6
  * (pelvic floor + slow breathing 2:30 instead). Trims, in order, until the total fits the budget: second drill round,
  * bag rounds down to 3, shadow down to 2, bag down to 2, 3-min rounds → 2-min. Total is always ≤ budget ≤ 40:00.
  */
-export function boxingPlan({ week = 1, budgetMin = BOX_DEFAULT, tech = false, iso = true } = {}) {
+export function boxingPlan({ week = 1, budgetMin = BOX_DEFAULT, tech = false, iso = true, grip = false, jointPain = false } = {}) {
   const budget = clampN(Math.round(+budgetMin || BOX_DEFAULT), BOX_MIN, BOX_MAX) * 60;
   const cw = curriculumFor(week);
   const early = cw.week <= 3 || tech;
@@ -206,17 +253,21 @@ export function boxingPlan({ week = 1, budgetMin = BOX_DEFAULT, tech = false, is
     () => cfg.bag > 2 && (cfg.bag -= 1), () => cfg.bagLen > 120 && (cfg.bagLen = 120)];
   let phases = build();
   for (let i = 0; totalSecs(phases) > budget && i < steps.length;) { if (steps[i]()) phases = build(); else i++; }
+  // grip & bone block (fight5): after the bag / drill work, before core; outside the 30–40 min budget (≈ 5–10 min more)
+  const gp = grip ? gripPhases({ week: cw.week, light: !!tech || !!jointPain }) : [];
+  if (gp.length) { const at = phases.findIndex((p) => p.kind === 'core'); phases = at < 0 ? [...phases, ...gp] : [...phases.slice(0, at), ...gp, ...phases.slice(at)]; }
   return { phases, total: totalSecs(phases), budget: budget / 60, rounds: { shadow: cfg.shadow, bag: cfg.bag, bagLen: cfg.bagLen, drill: cfg.drill },
-    rpe: tech ? RPE.tech : RPE[cw.phase], rpeMax: tech ? 6 : 10, mode: tech ? 'tech' : 'full', iso: !!iso, week: cw.week, combo: cw.combo };
+    rpe: tech ? RPE.tech : RPE[cw.phase], rpeMax: tech ? 6 : 10, mode: tech ? 'tech' : 'full', iso: !!iso, week: cw.week, combo: cw.combo,
+    grip: gp.length ? { stage: gripStage(cw.week), light: !!tech || !!jointPain, secs: totalSecs(gp) } : null };
 }
 export const totalSecs = (phases) => (phases || []).reduce((a, p) => a + (+p.dur || 0), 0);
 
 /** Today's boxing in one call (screen, Today card, coach). → {week, cw, gate, plan, tech, why} */
-export function boxingToday({ startDay = null, today, reentry = null, deload = null, bp = [], budgetMin = BOX_DEFAULT } = {}) {
+export function boxingToday({ startDay = null, today, reentry = null, deload = null, bp = [], budgetMin = BOX_DEFAULT, grip = false, jointPain = false } = {}) {
   const wk = boxingWeek({ startDay, today, reentry, deload });
   const gate = boxingGate(bp, today);
   const tech = wk.tech || gate.tech;
-  const plan = gate.stop ? null : boxingPlan({ week: wk.week, budgetMin, tech, iso: gate.iso });
+  const plan = gate.stop ? null : boxingPlan({ week: wk.week, budgetMin, tech, iso: gate.iso, grip, jointPain });
   const why = gate.tech ? gate.why : wk.why ? TECH_WHY[wk.why] : '';
   return { ...wk, cw: curriculumFor(wk.week), gate, plan, tech, why };
 }
@@ -226,14 +277,23 @@ export function boxingToday({ startDay = null, today, reentry = null, deload = n
  * Session record for the sessions store: kind 'boxing' (never a lifting session: no exercises array, so finished(),
  * volume, PRs and lifting-day counts skip it). rounds: [{id, kind:'shadow'|'bag', n, of, dur, doneS, rpe|null}].
  */
-export function boxingRecord({ now = new Date(), week = 1, mode = 'full', phases = [], rpe = {}, combo = null, gate = 'ok', budget = BOX_DEFAULT } = {}) {
+export function boxingRecord({ now = new Date(), week = 1, mode = 'full', phases = [], rpe = {}, combo = null, gate = 'ok', budget = BOX_DEFAULT, joint = null } = {}) {
   const durationS = phases.reduce((a, p) => a + (+p.doneS || 0), 0);
   const rounds = phases.filter((p) => p.kind === 'bag' || p.kind === 'shadow').map((p) => ({ id: p.id, kind: p.kind, n: p.round, of: p.of, dur: p.dur,
     doneS: Math.round(+p.doneS || 0), rpe: Number.isInteger(rpe[p.id]) && rpe[p.id] >= 1 && rpe[p.id] <= 10 ? rpe[p.id] : null }));
   return { id: `b:${now.getTime().toString(36)}`, kind: 'boxing', mode, day: dayKey(now), week, budget,
     startedAt: new Date(now.getTime() - durationS * 1000).toISOString(), finishedAt: now.toISOString(),
     durationS, durationMin: Math.max(1, Math.round(durationS / 60)), status: 'done', gate, combo: combo ? combo.code : null,
-    phases: phases.map((p) => ({ id: p.id, kind: p.kind, dur: p.dur, doneS: Math.round(+p.doneS || 0) })), rounds };
+    phases: phases.map((p) => ({ id: p.id, kind: p.kind, dur: p.dur, doneS: Math.round(+p.doneS || 0) })), rounds, ...(joint === 'ok' || joint === 'pain' ? { joint } : {}) };
+}
+/**
+ * Joint check after the grip & bone block: the latest finished boxing session before `today` answered «فيه وجع» → light block
+ * (hang + pinch, no knuckle work) until a session answers «تمام». Unanswered sessions are skipped.
+ */
+export function jointPainOf(sessions, today) {
+  const rows = (sessions || []).filter((s) => s && s.kind === 'boxing' && !s.discarded && s.status !== 'active' && (s.joint === 'ok' || s.joint === 'pain') && s.day && (!today || s.day < today));
+  rows.sort((a, b) => (a.day === b.day ? String(a.finishedAt || '').localeCompare(String(b.finishedAt || '')) : a.day < b.day ? -1 : 1));
+  return rows.length ? rows[rows.length - 1].joint === 'pain' : false;
 }
 /** A round counts as done when at least half of it ran. */
 export const roundDone = (r) => !!r && (+r.doneS || 0) >= (+r.dur || 0) * 0.5;

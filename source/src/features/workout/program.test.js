@@ -510,3 +510,37 @@ test('ul5 v3 (24/11/2026): a v2 user gets straight-arm pulldown + reverse fly on
   const m = L.estimateSeconds(p.days.arms.items) / 60;
   assert.ok(m < 40, `Thursday ${m.toFixed(1)} min`);
 });
+
+test('fight5 (19/12/2026): 4 lifting days + Thursday boxing with grip, power move first, main lift 3–5, ids line up with ul5', () => {
+  const t = PROGRAMS.fight5;
+  assert.ok(t, 'fight5 exists');
+  assert.equal(t.z2, false);
+  assert.equal(t.grip, true);
+  assert.deepEqual([...t.trainingDays].sort(), [0, 2, 3, 6]);
+  const p = L.fromTemplate('fight5', { startDay: '2026-12-19' });
+  assert.equal(p.schedule['4'], undefined, 'Thursday is not a lifting day');
+  assert.deepEqual(L.programFlags(p), { z2: false, meso: true, heartDow: 4, cardio: 'boxing', boxing: true });
+  const sets = Object.fromEntries(p.order.map((d) => [d, p.days[d].items.reduce((a, x) => a + x.sets, 0)]));
+  assert.deepEqual(sets, { upperA: 26, lowerA: 25, upperB: 26, lowerB: 26 });
+  for (const d of p.order) {
+    for (const it of p.days[d].items) { assert.ok(it.lib && it.ar, `${d}/${it.id} resolves`); assert.ok(L.parseReps(it.reps), `${d}/${it.id} reps parse`); }
+    assert.ok(libById(p.days[d].items[0].lib).power, `${d} opens with a power move`);
+    assert.equal(L.parseReps(p.days[d].items[1].reps).lo <= 5, true, `${d} main lift is heavy`);
+  }
+  // ul5 ids reused for the same exercise (history lines up)
+  const ul5 = new Map(Object.values(PROGRAMS.ul5.days).flatMap((d) => d.items.map((x) => [x.id, x.lib])));
+  for (const d of p.order) for (const it of p.days[d].items) if (ul5.has(it.id)) assert.equal(ul5.get(it.id), it.lib, `${it.id} same exercise as ul5`);
+  // fewer isolation sets than ul5 (about a third)
+  const iso = (days) => Object.values(days).flatMap((d) => d.items).filter((x) => L.kindOf(x) === 'isolation').reduce((a, x) => a + x.sets, 0);
+  assert.ok(iso(p.days) <= iso(PROGRAMS.ul5.days) * 0.7, `${iso(p.days)} vs ${iso(PROGRAMS.ul5.days)}`);
+  // grip tri-set on Lower B
+  assert.deepEqual(p.days.lowerB.items.filter((x) => x.ss === 'G').map((x) => x.lib), ['exFW', 'exWR', 'exFE']);
+});
+
+test('fight5: the warm-up ramp goes on the main lift, not on the power move', () => {
+  const p = L.fromTemplate('fight5', { startDay: '2026-12-19' });
+  const live = L.buildLive({ items: p.days.upperA.items, dayId: 'upperA', dayName: 'Upper A', sessions: [], warm: p.days.upperA.warm });
+  assert.ok(!live.exercises[0].warm, 'no warm-up on the med ball throw');
+  const bench = live.exercises.find((e) => e.lib === 'ex1');
+  assert.ok(bench);
+});

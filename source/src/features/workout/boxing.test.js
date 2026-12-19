@@ -256,3 +256,39 @@ test('coach context lines: boxing day, curriculum week, combo, cues, safe mode w
   const tech = B.boxingContextLines({ startDay: '2026-09-03', today: '2026-10-29', bp: [], dow: 4 }).join('\n');
   assert.match(tech, /technique-only/);
 });
+
+test('grip & bone block (fight5): staged by curriculum week, light on technique / joint pain, never inside the 40-min budget trims', () => {
+  assert.equal(B.gripStage(1), 1); assert.equal(B.gripStage(4), 1); assert.equal(B.gripStage(5), 2); assert.equal(B.gripStage(9), 3); assert.equal(B.gripStage(12), 3);
+  for (let w = 1; w <= 12; w++) {
+    const p = B.boxingPlan({ week: w, budgetMin: 35, grip: true });
+    const base = B.boxingPlan({ week: w, budgetMin: 35 });
+    const g = p.phases.filter((x) => ['grip', 'bone', 'grest'].includes(x.kind));
+    assert.ok(g.length > 0, `week ${w} has the block`);
+    assert.equal(p.total, base.total + B.totalSecs(g), 'bag work is not trimmed for the block');
+    assert.ok(p.total <= 50 * 60, `week ${w}: ${p.total / 60} min`);
+    assert.equal(p.phases.findIndex((x) => x.kind === 'core'), p.phases.findIndex((x) => x.kind === 'grip') + g.length, 'block sits right before core');
+    assert.notEqual(p.phases[p.phases.length - 1].kind, 'grest');
+    assert.deepEqual(p.rounds, base.rounds);
+  }
+  const light = B.boxingPlan({ week: 9, grip: true, jointPain: true });
+  assert.equal(light.phases.filter((x) => x.kind === 'bone').length, 0, 'joint pain → no knuckle work');
+  assert.ok(light.phases.some((x) => x.kind === 'grip'));
+  assert.equal(B.boxingPlan({ week: 9, grip: true, tech: true }).phases.filter((x) => x.kind === 'bone').length, 0, 'technique day → no knuckle work');
+  assert.equal(B.boxingPlan({ week: 9 }).grip, null, 'other plans unchanged');
+  // grip seconds never count as cardio
+  const rec = B.boxingRecord({ phases: B.boxingPlan({ week: 1, grip: true }).phases.map((x) => ({ ...x, doneS: x.dur })) });
+  const gs = B.totalSecs(B.gripPhases({ week: 1 }));
+  assert.equal(B.boxingCardioSecs(rec), rec.durationS - gs - [...rec.phases].filter((x) => !B.CARDIO_PHASES.has(x.kind) && !['grip', 'bone', 'grest'].includes(x.kind)).reduce((a, x) => a + x.doneS, 0));
+});
+
+test('joint check: latest answered boxing session before today decides; unanswered sessions are skipped', () => {
+  const s = (day, joint) => ({ kind: 'boxing', day, status: 'done', finishedAt: `${day}T19:00:00Z`, ...(joint ? { joint } : {}) });
+  assert.equal(B.jointPainOf([], '2026-12-24'), false);
+  assert.equal(B.jointPainOf([s('2026-12-10', 'pain'), s('2026-12-17')], '2026-12-24'), true);
+  assert.equal(B.jointPainOf([s('2026-12-10', 'pain'), s('2026-12-17', 'ok')], '2026-12-24'), false);
+  assert.equal(B.jointPainOf([s('2026-12-24', 'pain')], '2026-12-24'), false, 'today does not count');
+  assert.equal(B.boxingRecord({ joint: 'pain' }).joint, 'pain');
+  assert.equal('joint' in B.boxingRecord({ joint: 'x' }), false);
+  assert.equal(cardioDayOf(L.fromTemplate('fight5')).kind, 'boxing');
+  assert.equal(heartDowOf(L.fromTemplate('fight5')), 4);
+});

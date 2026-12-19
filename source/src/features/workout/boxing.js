@@ -16,13 +16,14 @@ import * as L from './logic.js';
 import { pushSyncer } from './push-sync.js';
 import { pushStatus } from '../../core/push.js';
 import { liveTimer, isNative, runHealthShortcut } from '../../core/native.js';
-import { boxingToday, boxingPlan, boxingRecord, curriculumFor, boxingWeekStats, roundDone, SAFETY, GEAR_VIDEOS, PHASES, BOX_DEFAULT } from './boxing-plan.js';
+import { boxingToday, boxingPlan, boxingRecord, curriculumFor, boxingWeekStats, roundDone, SAFETY, GRIP_SAFETY, GEAR_VIDEOS, PHASES, BOX_DEFAULT, jointPainOf } from './boxing-plan.js';
 
 const fmtClock = (sec) => { const t = Math.max(0, Math.floor(sec || 0)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
 const KIND_COLOR = { rope: 'var(--cal)', shadow: 'var(--carb)', srest: 'var(--mu-3)', gloves: 'var(--mu-3)', bag: 'var(--orange)', brest: 'var(--mu-3)',
-  drill: 'var(--pro)', drest: 'var(--mu-3)', core: 'var(--violet)', wall: 'var(--violet)', rest: 'var(--mu-3)', pelvic: 'var(--pink)' };
+  drill: 'var(--pro)', drest: 'var(--mu-3)', core: 'var(--violet)', wall: 'var(--violet)', rest: 'var(--mu-3)', pelvic: 'var(--pink)',
+  grip: 'var(--pro)', bone: 'var(--orange)', grest: 'var(--mu-3)' };
 const KIND_TAG = { rope: 'تسخين', shadow: 'شادو', srest: 'راحة', gloves: 'تجهيز', bag: 'شوال', brest: 'راحة', drill: 'دفاع وحركة', drest: 'راحة',
-  core: 'بطن', wall: 'ثابت', rest: 'راحة', pelvic: 'قاع الحوض' };
+  core: 'بطن', wall: 'ثابت', rest: 'راحة', pelvic: 'قاع الحوض', grip: 'قبضة', bone: 'عظام', grest: 'راحة' };
 const ROUND = new Set(['bag', 'shadow']);
 const BELL_KEY = 'box.bell';
 const bellOn = (ctx) => ctx.settings.get(BELL_KEY) !== false; // on by default: the round bell is the timer itself
@@ -51,11 +52,14 @@ export async function renderBoxing(el, ctx, params = {}) {
   const program = prog.program;
   const reentry = (() => { try { return L.reentryInfo(ctx.settings, today); } catch { return null; } })();
   const minutes = [30, 35, 40].includes(+params.min) ? +params.min : ({ 30: 30, 45: 40 })[L.budgetFor(today)] || BOX_DEFAULT;
-  const T = boxingToday({ startDay: program.startDay, today, reentry, deload: training.deload, bp: health.bp, budgetMin: minutes });
+  // fight5: the grip & bone block after the bag; light (no knuckle work) after a «فيه وجع» answer on the last session
+  const grip = !!L.PROGRAMS[program.activeProgram]?.grip;
+  const jointPain = grip && jointPainOf(sessions, today);
+  const T = boxingToday({ startDay: program.startDay, today, reentry, deload: training.deload, bp: health.bp, budgetMin: minutes, grip, jointPain });
   const week = +params.week >= 1 && +params.week <= 12 ? Math.round(+params.week) : T.week;
   const cw = curriculumFor(week);
   // a previewed week keeps today's BP gate; its own deload weeks (6, 12) are technique-only too
-  const P = week === T.week ? T.plan : boxingPlan({ week, budgetMin: minutes, tech: T.gate.tech || T.reentry || week === 6 || week === 12, iso: T.gate.iso });
+  const P = week === T.week ? T.plan : boxingPlan({ week, budgetMin: minutes, tech: T.gate.tech || T.reentry || week === 6 || week === 12, iso: T.gate.iso, grip, jointPain });
   const speed = Math.min(60, Math.max(1, Math.round(+params.speed || 1)));
   const startDow = ctx.settings.get('weekStart') ?? 1;
   const go = (p) => ctx.go('workout/boxing', Object.fromEntries(Object.entries({ week: params.week, min: params.min, speed: params.speed, ...p }).filter(([, v]) => v !== undefined && v !== null && v !== '')));
@@ -250,6 +254,20 @@ export async function renderBoxing(el, ctx, params = {}) {
       h('div', {}, h('small', {}, 'الوقت'), h('b', {}, N(String(rec.durationMin)), h('small', {}, ' د'))),
       h('div', {}, h('small', {}, 'متوسط المجهود'), h('b', {}, rs.length ? N((rs.reduce((a, b) => a + b, 0) / rs.length).toFixed(1)) : '—'))),
     h('p', { class: 'wk-muted' }, 'اتسجّلت كدقايق كارديو، مش جلسة رفع.'));
+    // joint check after the grip & bone block (fight5): «فيه وجع» → next block is hang + pinch only
+    if (rec.phases.some((x) => x.kind === 'bone' || x.kind === 'grip')) {
+      const q = h('div', { class: 'bx-joint', role: 'group', 'aria-labelledby': 'bx-joint-h' },
+        h('p', { id: 'bx-joint-h' }, 'صوابعك ورسغك بعد بلوك القبضة؟'),
+        h('p', { class: 'wk-muted' }, rec.joint === 'pain' ? 'البلوك الجاي هيبقى تعليق وقرص بس، من غير ضغط على المفاصل.' : rec.joint === 'ok' ? 'تمام، البلوك الجاي ماشي بالتدرج.' : 'لو فيه وجع في مفصل (مش تعب عضلة) قول، علشان البلوك الجاي يخفّ.'));
+      const pick = async (v) => {
+        const next = { ...rec, joint: v };
+        if (await safeWrite(ctx, () => putSession(ctx.db, next))) { saved = next; ctx.emit('session:changed', { id: next.id, state: 'boxing' }); paintSummary(next); }
+      };
+      q.append(h('div', { class: 'btn-row' },
+        h('button', { type: 'button', class: `btn sm${rec.joint === 'ok' ? '' : ' ghost'}`, 'aria-pressed': String(rec.joint === 'ok'), onclick: () => pick('ok') }, 'تمام'),
+        h('button', { type: 'button', class: `btn sm${rec.joint === 'pain' ? '' : ' ghost'}`, 'aria-pressed': String(rec.joint === 'pain'), onclick: () => pick('pain') }, 'فيه وجع في مفصل')));
+      summary.append(q);
+    }
     // the watch's heart rate for the rounds: the «BD Health» shortcut sends the last hour (avg / max)
     if (isNative()) {
       const hrEl = h('p', { class: 'wk-muted bx-hr', 'aria-live': 'polite' });
@@ -317,7 +335,7 @@ export async function renderBoxing(el, ctx, params = {}) {
     h('h4', {}, 'اتفرّج قبل ما تبدأ'), vidRow(cw.videos),
     ws.sessions ? h('p', { class: 'wk-muted bx-wstat' }, 'الأسبوع ده: ', N(String(ws.rounds)), ' جولة شوال · ', N(String(ws.minutes)), ' دقيقة') : null));
 
-  root.appendChild(safetyCard());
+  root.appendChild(safetyCard(grip));
   root.appendChild(h('section', { class: 'glass wk-card bx-gear', 'aria-labelledby': 'bx-gear-h' },
     h('h3', { id: 'bx-gear-h' }, 'الحبل والرباط'), h('p', { class: 'wk-muted' }, 'لو أول مرة: اتعلّم لف الرباط ونط الحبل من الفيديوهين دول.'), vidRow(GEAR_VIDEOS)));
 
@@ -347,8 +365,8 @@ export async function renderBoxing(el, ctx, params = {}) {
 }
 const CURRICULUM_TITLE = (w) => curriculumFor(w).title;
 
-function safetyCard() {
+function safetyCard(grip = false) {
   return h('section', { class: 'glass wk-card hk-tips bx-safe', 'aria-labelledby': 'bx-safe-h' },
-    h('h3', { id: 'bx-safe-h' }, 'أمان قبل أي جولة'), h('ul', {}, ...SAFETY.map((t) => h('li', {}, t))),
+    h('h3', { id: 'bx-safe-h' }, 'أمان قبل أي جولة'), h('ul', {}, ...[...SAFETY, ...(grip ? GRIP_SAFETY : [])].map((t) => h('li', {}, t))),
     h('div', { class: 'bx-vids' }, videoLink('box.wraps', { name: BOX_VIDEO_NAME['box.wraps'] })));
 }

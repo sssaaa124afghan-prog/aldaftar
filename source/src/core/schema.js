@@ -33,7 +33,9 @@ export const DAY_TYPES = Object.freeze(['training', 'rest', 'heart']);
  * (Sat UA · Sun LA · Tue UB · Wed LB · Thu boxing); a ul4c record still on v1–v2 keeps the Saturday Heart Day until he
  * answers the «تحديث الخطة» card. Nutrition uses the 'heart' day type (2550) for both. Templates without one are absent.
  */
-export const CARDIO_DAY = Object.freeze({ ul4c: Object.freeze({ dow: 4, kind: 'boxing', since: 3, legacy: Object.freeze({ dow: 6, kind: 'heart' }) }) });
+export const CARDIO_DAY = Object.freeze({ ul4c: Object.freeze({ dow: 4, kind: 'boxing', since: 3, legacy: Object.freeze({ dow: 6, kind: 'heart' }) }),
+  // «مقاتل» plan (fight5, 19/12/2026): Thursday Boxing Day + grip & bone block
+  fight5: Object.freeze({ dow: 4, kind: 'boxing' }) });
 /** Weekday of the cardio day on the current template version (kept for older imports). */
 export const HEART_DOW = Object.freeze({ ul4c: CARDIO_DAY.ul4c.dow });
 /** The 4-day plan's lifting days from template v3 (Sat, Sun, Tue, Wed) and before it (Mon, Tue, Thu, Fri). */

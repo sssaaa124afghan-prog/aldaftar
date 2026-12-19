@@ -578,8 +578,8 @@ export function buildLive({ items, dayId, dayName, sessions, now = new Date(), d
   if (re) { week = null; lighter = false; }
   const opts = { deload, lighter, readiness, bwDrop, load, phase, bw, ...(Number.isInteger(week) ? { week } : {}), ...(re ? { reentry: re } : {}) };
   const exercises = items.map((it) => liveExercise(it, sessions, opts));
-  // warm-up ramp for the first compound lift (W50): never counted in volume / PRs
-  const first = exercises.find((e) => e.kind === 'compound');
+  // warm-up ramp for the first compound lift (W50): never counted in volume / PRs; power moves (fight5 throws / jumps) are skipped
+  const first = exercises.find((e) => e.kind === 'compound' && !libById(e.lib)?.power);
   if (first) {
     const w = Math.max(0, ...first.sets.map((t) => +t.w || 0));
     const db = libById(first.lib)?.eq === 'دمبل';
