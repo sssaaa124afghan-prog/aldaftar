@@ -7,6 +7,7 @@ import { fill } from '../../ui/dom.js';
 import { buzz, unlock, keepAwake } from '../../core/alerts.js';
 import { runner, ringSvg } from './heart.js';
 import { bell } from './boxing.js';
+import { videoLink } from './exercise-videos.js';
 import { jointPainOf } from './boxing-plan.js';
 import { addDays, weekday } from '../../core/date.js';
 import { morningSteps, stepsTotal, MORNING_KEY, cleanLog, withDay, morningStreak, morningWeek } from './morning-plan.js';
@@ -49,6 +50,8 @@ export async function renderMorning(el, ctx, params = {}) {
   const tTag = h('span', { class: 'bx-tag' }, KIND_TAG[steps[0].kind]);
   const nameEl = h('h4', { class: 'bx-name' });
   const subEl = h('p', { class: 'wk-muted bx-sub' });
+  const vidEl = h('div', { class: 'bx-vids bx-now-vid' });
+  let vidIdx = -1;
   const nextEl = h('p', { class: 'hk-next' });
   const playIco = h('span', { class: 'bx-pi', 'aria-hidden': 'true' }, ico('play'));
   const play = h('button', { type: 'button', class: 'btn bx-play', dataset: { fk: 'mo-play' }, onclick: () => toggle() }, playIco, h('span', {}, 'ابدأ'));
@@ -60,7 +63,7 @@ export async function renderMorning(el, ctx, params = {}) {
     h('h3', { id: 'mo-pl-h' }, 'روتين النهارده', h('small', {}, N(String(steps.length)), ' خطوات')),
     h('div', { class: 'bx-stage' },
       h('div', { class: 'wk-ring hk-ring bx-ring', role: 'timer', 'aria-label': 'الوقت الفاضل في الخطوة' }, ring.svg, h('div', { class: 'c' }, tNum, tTag)),
-      h('div', { class: 'bx-info', 'aria-live': 'polite' }, nameEl, subEl, nextEl)),
+      h('div', { class: 'bx-info', 'aria-live': 'polite' }, nameEl, subEl, vidEl, nextEl)),
     h('div', { class: 'wk-rx-ctrls bx-ctrls' }, prev, play, skip),
     summary, list);
   root.appendChild(player);
@@ -68,7 +71,8 @@ export async function renderMorning(el, ctx, params = {}) {
   root.appendChild(h('section', { class: 'glass wk-card hk-tips' }, h('h3', {}, 'قواعد'),
     h('ul', {}, h('li', {}, 'كله بمجهود خفيف لمتوسط: الهدف التعوّد مش التعب.'),
       h('li', {}, 'الأربع والخميس من غير ثبات على المفاصل (إيدك بتشتغل في بلوك القبضة).'),
-      h('li', {}, 'عندك جردل رز؟ حط إيدك جواه وافتح واقفل ولف بدل الفوطة.'))));
+      h('li', {}, 'عندك جردل رز؟ حط إيدك جواه وافتح واقفل ولف بدل الفوطة.')),
+    h('div', { class: 'bx-vids' }, videoLink('grip.rice', { name: 'تمرين جردل الرز' }))));
 
   const signal = (kind) => { bell(ctx, kind); buzz(kind === 'end' ? [200, 100, 200] : 60); };
   const wake = (on) => keepAwake(!!on, 'morning');
@@ -106,6 +110,7 @@ export async function renderMorning(el, ctx, params = {}) {
     tTag.textContent = finished ? 'خلصت' : KIND_TAG[p.kind];
     nameEl.textContent = finished ? 'برافو' : p.label;
     subEl.textContent = finished ? 'شوفك بكرة الصبح.' : p.sub;
+    if (vidIdx !== (finished ? -2 : s.idx)) { vidIdx = finished ? -2 : s.idx; vidEl.textContent = ''; const vl = !finished && p.video ? videoLink(p.video, { name: p.label }) : null; if (vl) vidEl.appendChild(vl); vidEl.hidden = !vl; }
     nextEl.textContent = finished ? '' : nx ? `الجاي: ${nx.label}` : 'آخر خطوة';
     ring.set(finished ? 1 : (p.dur - left) / p.dur, finished ? 'var(--ok-c)' : KIND_COLOR[p.kind]);
     const running = r.running();

@@ -7,6 +7,7 @@
 import { h, ico } from './view.js';
 import { libById, findLib } from './exercises.js';
 import { BOX_VIDEOS } from './boxing-videos.js';
+import { FIGHT_VIDEOS } from './fight-videos.js';
 import { isNative, openVideo } from '../../core/native.js';
 import { openMove, hasMove } from './move3d/sheet.js';
 
@@ -50,6 +51,8 @@ export const VIDEOS = Object.freeze({
   "kegel": v("MJ7EfGu03-0", "Michelle Kenway", "Kegel Exercises for Men - Beginners Pelvic Floor Strengthening Guide", "6:35"),
   // Boxing Day technique videos (boxing-videos.js, keys 'box.*')
   ...BOX_VIDEOS,
+  // fight5 plan: power / grip / neck exercises + grip & bone and morning-routine techniques (fight-videos.js, keys 'grip.*')
+  ...FIGHT_VIDEOS,
 });
 
 const YT = 'https://www.youtube.com/';

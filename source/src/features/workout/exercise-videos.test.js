@@ -58,3 +58,15 @@ test('legacy / session names resolve through the library; unknown names still se
   assert.match(r.url, SEARCH);
   assert.equal(videoFor({}), null);
 });
+
+test('fight5 (19/12/2026): every plan item, grip & bone phase and morning step has a curated video', async () => {
+  const { fromTemplate } = await import('./logic.js');
+  const { gripPhases } = await import('./boxing-plan.js');
+  const { morningSteps } = await import('./morning-plan.js');
+  const p = fromTemplate('fight5');
+  for (const d of p.order) for (const it of p.days[d].items) assert.equal(videoFor(it).kind, 'video', `${d}/${it.id} (${it.en})`);
+  const keys = new Set([1, 5, 9].flatMap((w) => gripPhases({ week: w }).filter((x) => x.kind !== 'grest').map((x) => x.video)));
+  for (let dow = 0; dow < 7; dow++) for (const s of morningSteps({ dow })) keys.add(s.video);
+  keys.add('grip.rice');
+  for (const k of keys) { const r = videoFor(k); assert.ok(r && r.kind === 'video', `${k}`); assert.match(r.url, WATCH); }
+});

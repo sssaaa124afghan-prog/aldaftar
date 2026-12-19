@@ -93,6 +93,9 @@ export async function renderBoxing(el, ctx, params = {}) {
   const roundEl = h('p', { class: 'bx-round' });
   const nameEl = h('h4', { class: 'bx-name' });
   const subEl = h('p', { class: 'wk-muted bx-sub' });
+  // «فيديو الأداء» of the current phase (rope, shadow, drill, grip & bone block), rebuilt on phase change
+  const vidEl = h('div', { class: 'bx-vids bx-now-vid' });
+  let vidIdx = -1;
   const comboBox = h('div', { class: 'bx-now-combo', hidden: true });
   const prog2 = h('p', { class: 'hk-prog' });
   const nextEl = h('p', { class: 'hk-next' });
@@ -108,7 +111,7 @@ export async function renderBoxing(el, ctx, params = {}) {
     h('h3', { id: 'bx-pl-h' }, 'جولات النهارده', h('small', {}, N(String(Math.round(total / 60))), ' دقيقة', T.tech ? ' · تكنيك بس' : '')),
     h('div', { class: 'bx-stage' },
       h('div', { class: 'wk-ring hk-ring bx-ring', role: 'timer', 'aria-label': 'الوقت الفاضل في المرحلة' }, ring.svg, h('div', { class: 'c' }, tNum, tTag)),
-      h('div', { class: 'bx-info', 'aria-live': 'polite' }, roundEl, nameEl, comboBox, subEl, prog2, nextEl)),
+      h('div', { class: 'bx-info', 'aria-live': 'polite' }, roundEl, nameEl, comboBox, subEl, vidEl, prog2, nextEl)),
     rpeBox,
     h('div', { class: 'wk-rx-ctrls bx-ctrls' }, prev, play, skip),
     endBtn, summary,
@@ -198,6 +201,7 @@ export async function renderBoxing(el, ctx, params = {}) {
     nameEl.textContent = finished ? 'خلصت يوم الملاكمة' : p.label;
     nameEl.hidden = !finished && !!p.round; // the round counter already says «جولة 2 من 4»
     subEl.textContent = finished ? 'برافو. فك الرباط واشرب مية.' : p.sub;
+    if (vidIdx !== (finished ? -2 : s.idx)) { vidIdx = finished ? -2 : s.idx; vidEl.textContent = ''; const vl = !finished && p.video ? videoLink(p.video, { name: p.label }) : null; if (vl) vidEl.appendChild(vl); vidEl.hidden = !vl; }
     comboBox.textContent = '';
     comboBox.hidden = finished || p.kind !== 'bag';
     if (!comboBox.hidden) comboBox.append(h('small', { class: 'bx-k' }, p.light ? 'كومبو الأسبوع · خفيف' : 'كومبو الأسبوع'), comboEl(p.combo || cw.combo, 'big'));
