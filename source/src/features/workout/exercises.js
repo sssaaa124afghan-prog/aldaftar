@@ -353,15 +353,15 @@ PROGRAMS.ul5 = {
 /**
  * «مقاتل: قوة + ملاكمة» (fight5, 19/12/2026, owner request «عايز قوة حقيقية مش مجرد شكل»): 4 lifting days + Thursday Boxing Day
  * with the grip & bone block (boxing-plan.js gripPhases). Each lifting day opens with one power move done fresh (throw / jump / swing),
- * then a main lift at 3–5 reps with full rest (block 1: 5–8), then fewer accessory sets than ul5 (about a third less isolation;
- * cable crossover, leg extension, hack squat, adductors, hyperextension and the arms day are gone). Neck + anti-rotation core for
+ * then a main lift at 3–5 reps with full rest (block 1: 5–8), then fewer accessory sets than ul5 (v1 19/12 owner pick «نص المسافة»: ~2–3 isolation sets a day
+ * kept back for size; hack squat, adductors, hyperextension and the arms day are gone). Neck + anti-rotation core for
  * taking and throwing punches; the weekly grip tri-set closes Lower B (Wed), the day before the boxing grip block.
- * Item ids reuse ul5 ids where the exercise is the same, so history lines up. Sets: UA 26 · LA 25 · UB 26 · LB 26.
+ * Item ids reuse ul5 ids where the exercise is the same, so history lines up. Sets: UA 29 · LA 28 · UB 29 · LB 29.
  */
 export const FIGHT5_GRIP_DAY = 'lowerB';
 PROGRAMS.fight5 = {
   id: 'fight5', name: 'مقاتل: قوة + ملاكمة', version: 1, perWeek: 4,
-  note: 'باور + قوة تقيلة 3-5 · الخميس ملاكمة + قبضة وعظام · ضخامة أقل حوالي الثلث',
+  note: 'باور + قوة تقيلة 3-5 · الخميس ملاكمة + قبضة وعظام · ضخامة نص المسافة بين القوة والحجم',
   order: ['upperA', 'lowerA', 'upperB', 'lowerB'],
   schedule: { 6: 'upperA', 0: 'lowerA', 2: 'upperB', 3: 'lowerB' }, heartDow: 4, z2: false, meso: true,
   trainingDays: UL4C_TRAINING_DAYS, boxing: true, grip: true,
@@ -372,14 +372,15 @@ PROGRAMS.fight5 = {
         ['uaFB', 'ex1', 4, '3-5', 'A', 180, '1-2', false, { r1: '5-8', note: 'قوة: وزن تقيل وراحة كاملة · ادفع لفوق بسرعة · سيفتي البار في كل جلسة' }],
         ['uaLPD', 'ex14', 4, '5-8', 'A', 180, '1-2', false, { note: PULLUP_NOTE }],
         ['uaID', 'ex2', 3, '6-10', 'B', 90, '1-2'], ['uaTBR', 'exCSTB', 3, '6-10', 'B', 90, '1-2'],
-        ['ua5a', 'ex27', 3, '12-20', 'C', 45, '0-1'], ['ua5b', 'exRPD', 2, '12-20', 'C', 45, '0-1'],
+        ['ua5a', 'ex27', 3, '12-20', 'C', 45, '0-1'], ['ua5b', 'exRPD', 3, '12-20', 'C', 45, '0-1'],
+        ['uaCF', 'ex4', 2, '12-15', 'D', 45, '0-1', false, { note: 'من تحت لفوق (صدر علوي) · مدّ كامل تحت' }],
         ['fNECK', 'exNECK', 2, '15-20', 'D', 45, '2', false, { note: 'لقدّام ولورا بحمل خفيف وبطيء · الرقبة القوية بتشيل الضربة' }],
         ['uaAW', 'ex64', 2, '8-15', 'D', 45, '1-2']]) },
     lowerA: { name: 'Lower A · قوة', warm: [[0, 8], [50, 5], [70, 3], [85, 1]], warmNote: 'دقيقة تسخين عام + نطتين خفاف + مجموعات السكوات التمهيدية',
       items: P([
         ['fBJ', 'exBJ', 4, '3', null, 60, null, false, { note: 'كل نطة بأقصى ارتفاع · انزل من البوكس ماشي مش نط' }],
         ['la1', 'ex41', 5, '3-5', null, 180, '1-2', false, { r1: '5-8', note: 'قوة: مجموعات عادية وراحة كاملة · اطلع من تحت بسرعة' }],
-        ['la7b', 'ex48', 3, '8-12', 'B', 60, '0-1'], ['la6a', 'ex65', 3, '10-15', 'B', 60, '1-2'],
+        ['la7b', 'ex48', 3, '8-12', 'B', 60, '0-1'], ['la7a', 'ex44', 3, '10-15', 'B', 60, '0-1'], ['la6a', 'ex65', 3, '10-15', 'B', 60, '1-2'],
         ['la3', 'exMHT', 3, '6-10', 'C', 75, '1-2'], ['la5a', 'ex51', 4, '8-15', 'C', 75, '0-1'],
         ['lbSH', 'ex72', 3, '10-15', null, 60, '0-1', false, { note: 'ترابيس قوية = رقبة محمية' }]]) },
     upperB: { name: 'Upper B · قوة', warm: [[0, 8], [50, 5], [70, 3], [85, 1]], warmNote: 'دقيقة تسخين عام + رمي الكورة + مجموعات الضغط التمهيدية',
@@ -388,15 +389,15 @@ PROGRAMS.fight5 = {
         ['fOHP', 'ex21', 4, '3-5', 'A', 180, '1-2', false, { r1: '5-8', note: 'واقف · بطنك ومؤخرتك مشدودين · ده الضغط اللي بيقوّي الكتف للكمة' }],
         ['ua4', 'ex14', 4, '6-10', 'A', 180, '1-2', false, { note: GRIP_NOTE }],
         ['ubLID', 'exLID', 3, '6-10', 'B', 90, '1-2'], ['ubCR', 'ex15', 3, '8-12', 'B', 90, '1-2'],
-        ['ub5a', 'ex27', 2, '12-20', 'C', 45, '0-1'], ['ub5b', 'ex24', 3, '12-20', 'C', 45, '0-1'],
-        ['ubPRC', 'ex32', 2, '10-15', 'D', 45, '0-1'], ['ubOCT', 'exROE', 2, '10-15', 'D', 45, '0-1']]) },
+        ['ub5a', 'ex27', 3, '12-20', 'C', 45, '0-1'], ['ub5b', 'ex24', 3, '12-20', 'C', 45, '0-1'],
+        ['ubPRC', 'ex32', 3, '10-15', 'D', 45, '0-1'], ['ubOCT', 'exROE', 3, '10-15', 'D', 45, '0-1']]) },
     lowerB: { name: 'Lower B · قوة + قبضة', warm: [[0, 8], [50, 5], [70, 3]], warmNote: 'دقيقة تسخين عام + سوينج خفيف + مجموعات الروماني التمهيدية',
       items: P([
         ['fKBS', 'exKBS', 4, '10', null, 60, null, false, { note: 'الحركة من الوسط مش من الدراع · انفجار لقدّام وشد المؤخرة فوق' }],
         ['la2', 'ex47', 4, '4-6', null, 180, '1-2', false, { note: 'قوة: مجموعات عادية وراحة كاملة' }],
         ['lb2', 'ex42', 3, '6-10/رجل', 'B', 75, '1-2'],
         ['fPAL', 'exPAL', 3, '10-12', 'B', 75, '1-2', false, { note: 'كل ناحية · وسطك ميلفّش: ده اللي بيثبتك وانت بتضرب' }],
-        ['lbSC', 'ex51', 4, '10-20', null, 60, '0-1'],
+        ['lbSC', 'ex51', 4, '10-20', 'D', 60, '0-1'], ['arHAM', 'ex30', 3, '10-15', 'D', 60, '0-1', false, { note: 'بيكبّر الدراع والساعد مع بعض' }],
         ['fFW', 'exFW', 3, '2', 'G', 60, '1-2', false, { note: 'المرة = 20-30 متر · أتقل دمبل تقدر تمسكه من غير ما يفلت' }],
         ['fWR', 'exWR', 3, '2', 'G', 60, '1-2', false, { note: 'المرة = لفة لفوق ونزلة بالبطيء · مفيش لفّافة؟ عصاية وحبل وصاجة' }],
         ['fFE', 'exFE', 2, '20-25', 'G', 60, '1-2', false, { note: 'بيوازن عضلات القفل ويحمي الكوع والرسغ' }]]) },

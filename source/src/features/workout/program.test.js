@@ -521,7 +521,7 @@ test('fight5 (19/12/2026): 4 lifting days + Thursday boxing with grip, power mov
   assert.equal(p.schedule['4'], undefined, 'Thursday is not a lifting day');
   assert.deepEqual(L.programFlags(p), { z2: false, meso: true, heartDow: 4, cardio: 'boxing', boxing: true });
   const sets = Object.fromEntries(p.order.map((d) => [d, p.days[d].items.reduce((a, x) => a + x.sets, 0)]));
-  assert.deepEqual(sets, { upperA: 26, lowerA: 25, upperB: 26, lowerB: 26 });
+  assert.deepEqual(sets, { upperA: 29, lowerA: 28, upperB: 29, lowerB: 29 });
   for (const d of p.order) {
     for (const it of p.days[d].items) { assert.ok(it.lib && it.ar, `${d}/${it.id} resolves`); assert.ok(L.parseReps(it.reps), `${d}/${it.id} reps parse`); }
     assert.ok(libById(p.days[d].items[0].lib).power, `${d} opens with a power move`);
@@ -530,7 +530,7 @@ test('fight5 (19/12/2026): 4 lifting days + Thursday boxing with grip, power mov
   // ul5 ids reused for the same exercise (history lines up)
   const ul5 = new Map(Object.values(PROGRAMS.ul5.days).flatMap((d) => d.items.map((x) => [x.id, x.lib])));
   for (const d of p.order) for (const it of p.days[d].items) if (ul5.has(it.id)) assert.equal(ul5.get(it.id), it.lib, `${it.id} same exercise as ul5`);
-  // fewer isolation sets than ul5 (about a third)
+  // fewer isolation sets than ul5 (owner pick «نص المسافة»: about 30% less)
   const iso = (days) => Object.values(days).flatMap((d) => d.items).filter((x) => L.kindOf(x) === 'isolation').reduce((a, x) => a + x.sets, 0);
   assert.ok(iso(p.days) <= iso(PROGRAMS.ul5.days) * 0.7, `${iso(p.days)} vs ${iso(PROGRAMS.ul5.days)}`);
   // grip tri-set on Lower B
