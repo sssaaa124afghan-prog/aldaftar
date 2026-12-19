@@ -516,7 +516,9 @@ test('fight5 (19/12/2026): 4 lifting days + Thursday boxing with grip, power mov
   assert.ok(t, 'fight5 exists');
   assert.equal(t.z2, false);
   assert.equal(t.grip, true);
-  assert.deepEqual([...t.trainingDays].sort(), [0, 2, 3, 6]);
+  assert.deepEqual([...t.trainingDays].sort(), [1, 2, 3, 6]);
+  assert.equal(t.schedule[0], undefined, 'Sunday off');
+  assert.equal(t.schedule[1], 'lowerA', 'Lower A on Monday');
   const p = L.fromTemplate('fight5', { startDay: '2026-12-19' });
   assert.equal(p.schedule['4'], undefined, 'Thursday is not a lifting day');
   assert.deepEqual(L.programFlags(p), { z2: false, meso: true, heartDow: 4, cardio: 'boxing', boxing: true });

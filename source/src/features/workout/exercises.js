@@ -359,12 +359,14 @@ PROGRAMS.ul5 = {
  * Item ids reuse ul5 ids where the exercise is the same, so history lines up. Sets: UA 29 · LA 28 · UB 29 · LB 29.
  */
 export const FIGHT5_GRIP_DAY = 'lowerB';
+/** Sat UA · Mon LA · Tue UB · Wed LB · Thu boxing; Sunday + Friday off (owner pick 19/12/2026 «خلي الاحد اجازة بدل الاثنين»). */
+export const FIGHT5_TRAINING_DAYS = Object.freeze([1, 2, 3, 6]);
 PROGRAMS.fight5 = {
   id: 'fight5', name: 'مقاتل: قوة + ملاكمة', version: 1, perWeek: 4,
   note: 'باور + قوة تقيلة 3-5 · الخميس ملاكمة + قبضة وعظام · ضخامة نص المسافة بين القوة والحجم',
   order: ['upperA', 'lowerA', 'upperB', 'lowerB'],
-  schedule: { 6: 'upperA', 0: 'lowerA', 2: 'upperB', 3: 'lowerB' }, heartDow: 4, z2: false, meso: true,
-  trainingDays: UL4C_TRAINING_DAYS, boxing: true, grip: true,
+  schedule: { 6: 'upperA', 1: 'lowerA', 2: 'upperB', 3: 'lowerB' }, heartDow: 4, z2: false, meso: true,
+  trainingDays: FIGHT5_TRAINING_DAYS, boxing: true, grip: true,
   days: {
     upperA: { name: 'Upper A · قوة', warm: [[0, 8], [50, 5], [70, 3], [85, 1]], warmNote: 'دقيقة تسخين عام + رمي الكورة + مجموعات البنش التمهيدية',
       items: P([
