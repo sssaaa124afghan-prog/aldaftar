@@ -9,6 +9,7 @@ import './health.css';
 import { renderHeart } from './heart.js';
 import { renderKegel } from './kegel.js';
 import { renderBoxing } from './boxing.js';
+import { renderMorning } from './morning.js';
 import { renderLibrary } from './library.js';
 import { renderTools } from './tools.js';
 import { renderInjuries } from './injuries.js';
@@ -39,6 +40,7 @@ export const routes = {
   'workout/heart': wrap(renderHeart),
   'workout/kegel': wrap(renderKegel),
   'workout/boxing': wrap(renderBoxing), // Thursday Boxing Day (replaces the Heart Day from plan v3)
+  'workout/morning': wrap(renderMorning), // «روتين الصبح» 5 min (fight5 plan)
   'workout/library': wrap(renderLibrary),
   'workout/tools': wrap(renderTools),
   'workout/injuries': wrap(renderInjuries),
