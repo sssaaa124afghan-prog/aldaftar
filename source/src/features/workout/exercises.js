@@ -359,12 +359,14 @@ PROGRAMS.ul5 = {
  * taking and throwing punches; the weekly grip tri-set closes Lower B (Wed), the day before the boxing grip block.
  * Item ids reuse ul5 ids where the exercise is the same, so history lines up. Sets: UA 33 · LA 28 · UB 29 · LB 29.
  * v2 (19/12/2026, «ذراع حديد»): wrist curl + forearm rotation superset at the end of Upper A (+~5 min).
+ * v3 (19/12/2026, owner «تمام» after the volume check): seated leg curl on Lower B (hamstrings 7 → 10 sets/wk),
+ * side raise +1 on both Upper days (side delt 8 → 10), face pull +1 on Upper B (rear delt 9 → 10).
  */
 export const FIGHT5_GRIP_DAY = 'lowerB';
 /** Sat UA · Mon LA · Tue UB · Wed LB · Thu boxing; Sunday + Friday off (owner pick 19/12/2026 «خلي الاحد اجازة بدل الاثنين»). */
 export const FIGHT5_TRAINING_DAYS = Object.freeze([1, 2, 3, 6]);
 PROGRAMS.fight5 = {
-  id: 'fight5', name: 'مقاتل: قوة + ملاكمة', version: 2, perWeek: 4,
+  id: 'fight5', name: 'مقاتل: قوة + ملاكمة', version: 3, perWeek: 4,
   note: 'باور + قوة تقيلة 3-5 · الخميس ملاكمة + قبضة وعظام · ضخامة نص المسافة بين القوة والحجم',
   order: ['upperA', 'lowerA', 'upperB', 'lowerB'],
   schedule: { 6: 'upperA', 1: 'lowerA', 2: 'upperB', 3: 'lowerB' }, heartDow: 4, z2: false, meso: true,
@@ -376,7 +378,7 @@ PROGRAMS.fight5 = {
         ['uaFB', 'ex1', 4, '3-5', 'A', 180, '1-2', false, { r1: '5-8', note: 'قوة: وزن تقيل وراحة كاملة · ادفع لفوق بسرعة · سيفتي البار في كل جلسة' }],
         ['uaLPD', 'ex14', 4, '5-8', 'A', 180, '1-2', false, { note: PULLUP_NOTE }],
         ['uaID', 'ex2', 3, '6-10', 'B', 90, '1-2'], ['uaTBR', 'exCSTB', 3, '6-10', 'B', 90, '1-2'],
-        ['ua5a', 'ex27', 3, '12-20', 'C', 45, '0-1'], ['ua5b', 'exRPD', 3, '12-20', 'C', 45, '0-1'],
+        ['ua5a', 'ex27', 4, '12-20', 'C', 45, '0-1'], ['ua5b', 'exRPD', 3, '12-20', 'C', 45, '0-1'],
         ['uaCF', 'ex4', 2, '12-15', 'D', 45, '0-1', false, { note: 'من تحت لفوق (صدر علوي) · مدّ كامل تحت' }],
         ['fNECK', 'exNECK', 2, '15-20', 'D', 45, '2', false, { note: 'لقدّام ولورا بحمل خفيف وبطيء · الرقبة القوية بتشيل الضربة' }],
         ['uaAW', 'ex64', 2, '8-15', 'D', 45, '1-2'],
@@ -395,7 +397,7 @@ PROGRAMS.fight5 = {
         ['fOHP', 'ex21', 4, '3-5', 'A', 180, '1-2', false, { r1: '5-8', note: 'واقف · بطنك ومؤخرتك مشدودين · ده الضغط اللي بيقوّي الكتف للكمة' }],
         ['ua4', 'ex14', 4, '6-10', 'A', 180, '1-2', false, { note: GRIP_NOTE }],
         ['ubLID', 'exLID', 3, '6-10', 'B', 90, '1-2'], ['ubCR', 'ex15', 3, '8-12', 'B', 90, '1-2'],
-        ['ub5a', 'ex27', 3, '12-20', 'C', 45, '0-1'], ['ub5b', 'ex24', 3, '12-20', 'C', 45, '0-1'],
+        ['ub5a', 'ex27', 4, '12-20', 'C', 45, '0-1'], ['ub5b', 'ex24', 4, '12-20', 'C', 45, '0-1'],
         ['ubPRC', 'ex32', 3, '10-15', 'D', 45, '0-1'], ['ubOCT', 'exROE', 3, '10-15', 'D', 45, '0-1']]) },
     lowerB: { name: 'Lower B · قوة + قبضة', warm: [[0, 8], [50, 5], [70, 3]], warmNote: 'دقيقة تسخين عام + سوينج خفيف + مجموعات الروماني التمهيدية',
       items: P([
@@ -403,6 +405,7 @@ PROGRAMS.fight5 = {
         ['la2', 'ex47', 4, '4-6', null, 180, '1-2', false, { note: 'قوة: مجموعات عادية وراحة كاملة' }],
         ['lb2', 'ex42', 3, '6-10/رجل', 'B', 75, '1-2'],
         ['fPAL', 'exPAL', 3, '10-12', 'B', 75, '1-2', false, { note: 'كل ناحية · وسطك ميلفّش: ده اللي بيثبتك وانت بتضرب' }],
+        ['lbSLC', 'ex48', 3, '10-15', null, 60, '0-1', false, { note: 'مِيل بجسمك لقدّام علشان الشدّ على الخلفية' }],
         ['lbSC', 'ex51', 4, '10-20', 'D', 60, '0-1'], ['arHAM', 'ex30', 3, '10-15', 'D', 60, '0-1', false, { note: 'بيكبّر الدراع والساعد مع بعض' }],
         ['fFW', 'exFW', 3, '2', 'G', 60, '1-2', false, { note: 'المرة = 20-30 متر · أتقل دمبل تقدر تمسكه من غير ما يفلت' }],
         ['fWR', 'exWR', 3, '2', 'G', 60, '1-2', false, { note: 'المرة = لفة لفوق ونزلة بالبطيء · مفيش لفّافة؟ عصاية وحبل وصاجة' }],
@@ -459,6 +462,15 @@ export const PLAN_UPDATES = Object.freeze({
       changes: [
         { day: 'upperA', add: 'laWC', after: 'uaAW', why: 'قبضة القفل والرسغ للّكمة' },
         { day: 'upperA', add: 'fPS', after: 'laWC', why: 'لف الساعد يمين وشمال: الرسغ ميتلويش وإنت بتضرب' },
+      ],
+    },
+    3: {
+      title: 'ضخامة أكمل: خلفي الرجل والكتف · +5 دقايق الأربع',
+      changes: [
+        { day: 'lowerB', add: 'lbSLC', after: 'fPAL', why: 'خلفي الرجل من 7 لـ 10 مجموعات في الأسبوع' },
+        { day: 'upperA', id: 'ua5a', set: { sets: 4 }, why: 'الكتف الجانبي من 8 لـ 10 مجموعات في الأسبوع' },
+        { day: 'upperB', id: 'ub5a', set: { sets: 4 }, why: 'الكتف الجانبي من 8 لـ 10 مجموعات في الأسبوع' },
+        { day: 'upperB', id: 'ub5b', set: { sets: 4 }, why: 'الكتف الخلفي من 9 لـ 10 مجموعات في الأسبوع' },
       ],
     },
   },
