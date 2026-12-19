@@ -154,6 +154,13 @@ export async function renderOverview(el, ctx, params = {}) {
   if (hd) el.appendChild(hd);
   // «روتين الصبح» (fight5): 5 min wrists / grip / neck / shadow, every day
   if (!live && !params.day && L.PROGRAMS[program.activeProgram]?.grip) { el.appendChild(morningCard(ctx)); el.appendChild(innerCard(ctx, program)); }
+  // boxing plans: the Boxing Day card shows only on its weekday; on other days a small link keeps it one tap away (preview the week, the combo, the videos)
+  { const bf = L.programFlags(program);
+    if (!live && !params.day && bf.boxing && !hd && !boxHero && weekday(today) !== bf.heartDow) {
+      el.appendChild(h('a', { class: 'wk-recov glass wk-box', href: '#/workout/boxing', dataset: { fk: 'box-any' } },
+        h('span', { class: 'ic' }, ico('bolt')),
+        h('span', { class: 'grow' }, h('b', {}, 'يوم الملاكمة'), h('small', {}, `${DAY_NAMES[bf.heartDow] || 'الخميس'} · افتح واتفرّج على كومبو الأسبوع والفيديوهات`)), ico('chevron')));
+    } }
 
   // ── recovery day (R1) ──
   if (!live && !isTrainDay && !params.day && !hd && !boxHero) {
