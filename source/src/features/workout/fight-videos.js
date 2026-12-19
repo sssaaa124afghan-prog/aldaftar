@@ -31,4 +31,8 @@ export const FIGHT_VIDEOS = Object.freeze({
   'grip.fist': v('y3ewzqaaHHg', 'Boxing Science', "Hand Strength Exercises for Boxing - By Ian Gatt - Anthony Joshua's Physiotherapist", ''),
   'grip.neck': v('ZqWEXUULB7M', 'Richard Lobbenberg', 'How To Do Isometric Neck Exercises', ''),
   'grip.rice': v('iVum3vWlh4Q', 'Onlykinds Fitness', 'Rice Bucket Training - Follow Along Workout', ''),
+  // body conditioning block (boxing-plan.js bodyPhases)
+  'body.brace': v('-eTsdAag0i8', 'Gabriel Varga', 'Stomach Conditioning Workout For Kickboxing | Take Body Punches Better!', ''),
+  'body.drop': v('3JfSwHjnNqk', "Lori O'Connell", 'Medicine Ball Exercise: Standing Abdominal Drop', ''),
+  'body.recover': v('Ta9kawWqvlk', 'Your Boxing Mind', 'How to Recover from Body shots in Boxing. Stay calm, breathe deep, then get back after it.', ''),
 });

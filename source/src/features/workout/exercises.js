@@ -366,7 +366,7 @@ PROGRAMS.fight5 = {
   note: 'باور + قوة تقيلة 3-5 · الخميس ملاكمة + قبضة وعظام · ضخامة نص المسافة بين القوة والحجم',
   order: ['upperA', 'lowerA', 'upperB', 'lowerB'],
   schedule: { 6: 'upperA', 1: 'lowerA', 2: 'upperB', 3: 'lowerB' }, heartDow: 4, z2: false, meso: true,
-  trainingDays: FIGHT5_TRAINING_DAYS, boxing: true, grip: true,
+  trainingDays: FIGHT5_TRAINING_DAYS, boxing: true, grip: true, body: true,
   days: {
     upperA: { name: 'Upper A · قوة', warm: [[0, 8], [50, 5], [70, 3], [85, 1]], warmNote: 'دقيقة تسخين عام + رمي الكورة + مجموعات البنش التمهيدية',
       items: P([

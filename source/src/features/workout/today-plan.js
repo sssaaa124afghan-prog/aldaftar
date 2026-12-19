@@ -148,7 +148,7 @@ export async function activateNewPlan(ctx, training = {}) {
 export function boxingDayInfo(ctx, { program, training = {}, health = {}, day = ctx.today() }) {
   if (!L.programFlags(program).boxing) return null;
   let reentry = null; try { reentry = L.reentryInfo(ctx.settings, day); } catch { /* none */ }
-  const t = boxingToday({ startDay: program.startDay, today: day, reentry, deload: training.deload, bp: health.bp || [], budgetMin: boxingBudget(L.budgetFor(day)), grip: !!PROGRAMS[program.activeProgram]?.grip });
+  const t = boxingToday({ startDay: program.startDay, today: day, reentry, deload: training.deload, bp: health.bp || [], budgetMin: boxingBudget(L.budgetFor(day)), grip: !!PROGRAMS[program.activeProgram]?.grip, body: !!PROGRAMS[program.activeProgram]?.body });
   return { ...t, minutes: t.plan ? Math.round(t.plan.total / 60) : 0, lastBP: latestBP(health.bp || []) };
 }
 

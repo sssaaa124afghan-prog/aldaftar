@@ -292,3 +292,26 @@ test('joint check: latest answered boxing session before today decides; unanswer
   assert.equal(cardioDayOf(L.fromTemplate('fight5')).kind, 'boxing');
   assert.equal(heartDowOf(L.fromTemplate('fight5')), 4);
 });
+
+test('body conditioning block (fight5): staged, light on technique / pain, after the grip block and before core, every phase has a video', async () => {
+  const { videoFor } = await import('./exercise-videos.js');
+  assert.equal(PROGRAMS.fight5.body, true);
+  for (const w of [1, 5, 9]) {
+    const p = B.boxingPlan({ week: w, budgetMin: 35, grip: true, body: true });
+    const kinds = p.phases.map((x) => x.kind);
+    const lastGrip = kinds.lastIndexOf('grip') > kinds.lastIndexOf('bone') ? kinds.lastIndexOf('grip') : kinds.lastIndexOf('bone');
+    assert.ok(kinds.indexOf('body') > lastGrip, `week ${w}: body after grip`);
+    assert.ok(kinds.indexOf('core') > kinds.lastIndexOf('body'), `week ${w}: body before core`);
+    assert.ok(p.total <= 55 * 60, `week ${w}: ${p.total / 60} min`);
+    assert.equal(p.grip.body, true);
+  }
+  assert.equal(B.bodyPhases({ week: 1 }).some((x) => x.id.startsWith('b-tap')), true);
+  assert.equal(B.bodyPhases({ week: 9 }).filter((x) => x.id.startsWith('b-drop') && x.kind === 'body').length, 3);
+  for (const light of [{ jointPain: true }, { tech: true }]) {
+    const ph = B.boxingPlan({ week: 9, grip: true, body: true, ...light }).phases.filter((x) => x.kind === 'body');
+    assert.ok(ph.length && ph.every((x) => x.id.startsWith('b-brace')), JSON.stringify(light));
+  }
+  for (const x of B.bodyPhases({ week: 9 }).filter((x) => x.kind === 'body')) assert.equal(videoFor(x.video).kind, 'video', x.video);
+  assert.equal(videoFor('body.recover').kind, 'video');
+  assert.ok(!B.boxingPlan({ week: 9, grip: true }).phases.some((x) => x.kind === 'body'), 'body only when asked');
+});

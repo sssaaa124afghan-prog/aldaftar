@@ -149,6 +149,7 @@ export const SAFETY = Object.freeze([
 export const GRIP_SAFETY = Object.freeze([
   'ممنوع ضرب حيطة أو خشب أو أي سطح صلب: العظم بيقوى بالحمل المتدرج على شهور، مش بالألم.',
   'وجع في مفصل لحد تاني يوم = قول «فيه وجع» بعد الحصة، والبلوك الجاي يبقى تعليق وقرص بس.',
+  'تكييف البطن للبطن والجنبين بس، مش الضلوع ولا الراس. المخ مبيتعودش على الضرب: الراس بتتحمي بالدفاع والرقبة القوية.',
 ]);
 
 // ══ session template ══════════════════════════════════════════════
@@ -208,6 +209,41 @@ export function gripPhases({ week = 1, light = false } = {}) {
   return out;
 }
 
+// ══ body conditioning block («تكييف البطن», fight5 plan, 19/12/2026) ═══════
+/**
+ * Solo, after the grip & bone block: the abs learn to take a body shot (brace + sharp exhale), then a medicine ball dropped on
+ * them from rising heights. Stage 1 (weeks 1–4): brace + light self-taps · stage 2 (5–8): lying drops ~30 cm ·
+ * stage 3 (9–12): higher drops + the sides (obliques). light (technique day, deload, or pain after the last session): brace only.
+ * The head is never conditioned: the brain does not adapt to blows (SAFETY).
+ */
+const BODY_SPEC = Object.freeze({
+  1: [
+    ['brace', 'body', 'تثبيت البطن مع زفير', 'اشفط البطن وشدّها، وطلّع نفَس قصير من بُقّك كأنك بتاخد ضربة · 5 ث شد و5 ث راحة', 2, 30, 30, 'body.brace'],
+    ['tap', 'body', 'خبط خفيف بالكورة', 'واقف وبطنك مشدودة · اخبط الكورة على بطنك بإيدك خبطات خفيفة مع زفير مع كل خبطة', 2, 20, 30, 'body.drop'],
+  ],
+  2: [
+    ['brace', 'body', 'تثبيت البطن مع زفير', 'بلانك وإنت شادد البطن · زفير قصير كل 3 ثواني', 2, 30, 30, 'body.brace'],
+    ['drop', 'body', 'كورة على البطن (نايم)', 'نايم على ضهرك · سيب الكورة تقع على بطنك من حوالي 30 سم وإنت شادد ومطلّع نفَس · الضلوع لأ', 2, 30, 40, 'body.drop'],
+  ],
+  3: [
+    ['brace', 'body', 'تثبيت البطن مع زفير', 'بلانك جانبي شادد · زفير قصير كل 3 ثواني', 2, 30, 30, 'body.brace'],
+    ['drop', 'body', 'كورة على البطن والجنبين', 'من ارتفاع أعلى شوية · وسط البطن والجنبين (مش الضلوع) · زفير مع كل وقعة', 3, 30, 40, 'body.drop'],
+  ],
+});
+/** bodyPhases({week, light}) → timed phases (kinds body / grest), ids b-<key><n>. */
+export function bodyPhases({ week = 1, light = false } = {}) {
+  const st = gripStage(clampN(Math.round(+week || 1), 1, 12));
+  const spec = BODY_SPEC[st].filter((r) => !light || r[0] === 'brace');
+  const out = [];
+  spec.forEach(([key, kind, label, sub, sets, dur, rest, video], gi) => {
+    for (let i = 1; i <= sets; i++) {
+      out.push(P(`b-${key}${i}`, kind, dur, sets > 1 ? `${label} ${i} من ${sets}` : label, sub, { video, stage: st }));
+      if (i < sets || gi < spec.length - 1) out.push(P(`b-${key}r${i}`, 'grest', rest, 'راحة', 'اتنفس عادي وفك البطن'));
+    }
+  });
+  return out;
+}
+
 /**
  * boxingPlan({week, budgetMin, tech, iso}) → {phases, total, rounds:{shadow, bag, bagLen, drill}, rpe, mode, budget}
  * Phases, in order (each timed, seconds):
@@ -218,7 +254,7 @@ export function gripPhases({ week = 1, light = false } = {}) {
  * (pelvic floor + slow breathing 2:30 instead). Trims, in order, until the total fits the budget: second drill round,
  * bag rounds down to 3, shadow down to 2, bag down to 2, 3-min rounds → 2-min. Total is always ≤ budget ≤ 40:00.
  */
-export function boxingPlan({ week = 1, budgetMin = BOX_DEFAULT, tech = false, iso = true, grip = false, jointPain = false } = {}) {
+export function boxingPlan({ week = 1, budgetMin = BOX_DEFAULT, tech = false, iso = true, grip = false, body = false, jointPain = false } = {}) {
   const budget = clampN(Math.round(+budgetMin || BOX_DEFAULT), BOX_MIN, BOX_MAX) * 60;
   const cw = curriculumFor(week);
   const early = cw.week <= 3 || tech;
@@ -254,20 +290,21 @@ export function boxingPlan({ week = 1, budgetMin = BOX_DEFAULT, tech = false, is
   let phases = build();
   for (let i = 0; totalSecs(phases) > budget && i < steps.length;) { if (steps[i]()) phases = build(); else i++; }
   // grip & bone block (fight5): after the bag / drill work, before core; outside the 30–40 min budget (≈ 5–10 min more)
-  const gp = grip ? gripPhases({ week: cw.week, light: !!tech || !!jointPain }) : [];
+  const gp = [...(grip ? gripPhases({ week: cw.week, light: !!tech || !!jointPain }) : []),
+    ...(body ? bodyPhases({ week: cw.week, light: !!tech || !!jointPain }) : [])];
   if (gp.length) { const at = phases.findIndex((p) => p.kind === 'core'); phases = at < 0 ? [...phases, ...gp] : [...phases.slice(0, at), ...gp, ...phases.slice(at)]; }
   return { phases, total: totalSecs(phases), budget: budget / 60, rounds: { shadow: cfg.shadow, bag: cfg.bag, bagLen: cfg.bagLen, drill: cfg.drill },
     rpe: tech ? RPE.tech : RPE[cw.phase], rpeMax: tech ? 6 : 10, mode: tech ? 'tech' : 'full', iso: !!iso, week: cw.week, combo: cw.combo,
-    grip: gp.length ? { stage: gripStage(cw.week), light: !!tech || !!jointPain, secs: totalSecs(gp) } : null };
+    grip: gp.length ? { stage: gripStage(cw.week), light: !!tech || !!jointPain, secs: totalSecs(gp), body: !!body } : null };
 }
 export const totalSecs = (phases) => (phases || []).reduce((a, p) => a + (+p.dur || 0), 0);
 
 /** Today's boxing in one call (screen, Today card, coach). → {week, cw, gate, plan, tech, why} */
-export function boxingToday({ startDay = null, today, reentry = null, deload = null, bp = [], budgetMin = BOX_DEFAULT, grip = false, jointPain = false } = {}) {
+export function boxingToday({ startDay = null, today, reentry = null, deload = null, bp = [], budgetMin = BOX_DEFAULT, grip = false, body = false, jointPain = false } = {}) {
   const wk = boxingWeek({ startDay, today, reentry, deload });
   const gate = boxingGate(bp, today);
   const tech = wk.tech || gate.tech;
-  const plan = gate.stop ? null : boxingPlan({ week: wk.week, budgetMin, tech, iso: gate.iso, grip, jointPain });
+  const plan = gate.stop ? null : boxingPlan({ week: wk.week, budgetMin, tech, iso: gate.iso, grip, body, jointPain });
   const why = gate.tech ? gate.why : wk.why ? TECH_WHY[wk.why] : '';
   return { ...wk, cw: curriculumFor(wk.week), gate, plan, tech, why };
 }

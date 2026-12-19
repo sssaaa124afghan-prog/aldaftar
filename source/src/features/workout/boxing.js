@@ -21,9 +21,9 @@ import { boxingToday, boxingPlan, boxingRecord, curriculumFor, boxingWeekStats, 
 const fmtClock = (sec) => { const t = Math.max(0, Math.floor(sec || 0)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
 const KIND_COLOR = { rope: 'var(--cal)', shadow: 'var(--carb)', srest: 'var(--mu-3)', gloves: 'var(--mu-3)', bag: 'var(--orange)', brest: 'var(--mu-3)',
   drill: 'var(--pro)', drest: 'var(--mu-3)', core: 'var(--violet)', wall: 'var(--violet)', rest: 'var(--mu-3)', pelvic: 'var(--pink)',
-  grip: 'var(--pro)', bone: 'var(--orange)', grest: 'var(--mu-3)' };
+  grip: 'var(--pro)', bone: 'var(--orange)', grest: 'var(--mu-3)', body: 'var(--violet)' };
 const KIND_TAG = { rope: 'تسخين', shadow: 'شادو', srest: 'راحة', gloves: 'تجهيز', bag: 'شوال', brest: 'راحة', drill: 'دفاع وحركة', drest: 'راحة',
-  core: 'بطن', wall: 'ثابت', rest: 'راحة', pelvic: 'قاع الحوض', grip: 'قبضة', bone: 'عظام', grest: 'راحة' };
+  core: 'بطن', wall: 'ثابت', rest: 'راحة', pelvic: 'قاع الحوض', grip: 'قبضة', bone: 'عظام', grest: 'راحة', body: 'تكييف بطن' };
 const ROUND = new Set(['bag', 'shadow']);
 const BELL_KEY = 'box.bell';
 const bellOn = (ctx) => ctx.settings.get(BELL_KEY) !== false; // on by default: the round bell is the timer itself
@@ -54,12 +54,13 @@ export async function renderBoxing(el, ctx, params = {}) {
   const minutes = [30, 35, 40].includes(+params.min) ? +params.min : ({ 30: 30, 45: 40 })[L.budgetFor(today)] || BOX_DEFAULT;
   // fight5: the grip & bone block after the bag; light (no knuckle work) after a «فيه وجع» answer on the last session
   const grip = !!L.PROGRAMS[program.activeProgram]?.grip;
+  const body = !!L.PROGRAMS[program.activeProgram]?.body;
   const jointPain = grip && jointPainOf(sessions, today);
-  const T = boxingToday({ startDay: program.startDay, today, reentry, deload: training.deload, bp: health.bp, budgetMin: minutes, grip, jointPain });
+  const T = boxingToday({ startDay: program.startDay, today, reentry, deload: training.deload, bp: health.bp, budgetMin: minutes, grip, body, jointPain });
   const week = +params.week >= 1 && +params.week <= 12 ? Math.round(+params.week) : T.week;
   const cw = curriculumFor(week);
   // a previewed week keeps today's BP gate; its own deload weeks (6, 12) are technique-only too
-  const P = week === T.week ? T.plan : boxingPlan({ week, budgetMin: minutes, tech: T.gate.tech || T.reentry || week === 6 || week === 12, iso: T.gate.iso, grip, jointPain });
+  const P = week === T.week ? T.plan : boxingPlan({ week, budgetMin: minutes, tech: T.gate.tech || T.reentry || week === 6 || week === 12, iso: T.gate.iso, grip, body, jointPain });
   const speed = Math.min(60, Math.max(1, Math.round(+params.speed || 1)));
   const startDow = ctx.settings.get('weekStart') ?? 1;
   const go = (p) => ctx.go('workout/boxing', Object.fromEntries(Object.entries({ week: params.week, min: params.min, speed: params.speed, ...p }).filter(([, v]) => v !== undefined && v !== null && v !== '')));
@@ -259,10 +260,10 @@ export async function renderBoxing(el, ctx, params = {}) {
       h('div', {}, h('small', {}, 'متوسط المجهود'), h('b', {}, rs.length ? N((rs.reduce((a, b) => a + b, 0) / rs.length).toFixed(1)) : '—'))),
     h('p', { class: 'wk-muted' }, 'اتسجّلت كدقايق كارديو، مش جلسة رفع.'));
     // joint check after the grip & bone block (fight5): «فيه وجع» → next block is hang + pinch only
-    if (rec.phases.some((x) => x.kind === 'bone' || x.kind === 'grip')) {
+    if (rec.phases.some((x) => x.kind === 'bone' || x.kind === 'grip' || x.kind === 'body')) {
       const q = h('div', { class: 'bx-joint', role: 'group', 'aria-labelledby': 'bx-joint-h' },
-        h('p', { id: 'bx-joint-h' }, 'صوابعك ورسغك بعد بلوك القبضة؟'),
-        h('p', { class: 'wk-muted' }, rec.joint === 'pain' ? 'البلوك الجاي هيبقى تعليق وقرص بس، من غير ضغط على المفاصل.' : rec.joint === 'ok' ? 'تمام، البلوك الجاي ماشي بالتدرج.' : 'لو فيه وجع في مفصل (مش تعب عضلة) قول، علشان البلوك الجاي يخفّ.'));
+        h('p', { id: 'bx-joint-h' }, 'صوابعك ورسغك وبطنك بعد البلوكات؟'),
+        h('p', { class: 'wk-muted' }, rec.joint === 'pain' ? 'البلوكات الجاية هتبقى تعليق وقرص وشد بطن بس، من غير ضغط مفاصل ولا كورة.' : rec.joint === 'ok' ? 'تمام، البلوك الجاي ماشي بالتدرج.' : 'لو فيه وجع في مفصل أو في البطن بعد الكورة (مش تعب عضلة) قول، علشان البلوكات الجاية تخفّ.'));
       const pick = async (v) => {
         const next = { ...rec, joint: v };
         if (await safeWrite(ctx, () => putSession(ctx.db, next))) { saved = next; ctx.emit('session:changed', { id: next.id, state: 'boxing' }); paintSummary(next); }
@@ -372,5 +373,6 @@ const CURRICULUM_TITLE = (w) => curriculumFor(w).title;
 function safetyCard(grip = false) {
   return h('section', { class: 'glass wk-card hk-tips bx-safe', 'aria-labelledby': 'bx-safe-h' },
     h('h3', { id: 'bx-safe-h' }, 'أمان قبل أي جولة'), h('ul', {}, ...[...SAFETY, ...(grip ? GRIP_SAFETY : [])].map((t) => h('li', {}, t))),
-    h('div', { class: 'bx-vids' }, videoLink('box.wraps', { name: BOX_VIDEO_NAME['box.wraps'] })));
+    h('div', { class: 'bx-vids' }, videoLink('box.wraps', { name: BOX_VIDEO_NAME['box.wraps'] }),
+      grip ? videoLink('body.recover', { name: 'التعافي من ضربة في البطن' }) : null));
 }
